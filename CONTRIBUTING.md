@@ -1,4 +1,4 @@
-# Contributing to PromptZip
+# Contributing to Prompt Zipper
 
 Thanks for your interest in helping.
 

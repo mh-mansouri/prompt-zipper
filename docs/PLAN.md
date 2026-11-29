@@ -1,6 +1,6 @@
-# PromptZip Plan
+# Prompt Zipper Plan
 
-This document covers what PromptZip is, how it will be built, and the three phases leading up to the first public release: alpha, beta, and v0.
+This document covers what Prompt Zipper is, how it will be built, and the three phases leading up to the first public release: alpha, beta, and v0.
 
 ---
 
@@ -10,10 +10,10 @@ This document covers what PromptZip is, how it will be built, and the three phas
 Prompts, system prompts and rule files are full of words that cost tokens but add no meaning: politeness ("Could you please..."), filler ("It is important to note that..."), wordy phrases ("in order to") and repetition. Every extra token costs money, slows responses, and uses up the context window.
 
 ### Where the idea came from
-While working on another project, asking Claude to compress the project rules showed that many words could be removed without losing any meaning. PromptZip turns that into a tool anyone can use.
+While working on another project, asking Claude to compress the project rules showed that many words could be removed without losing any meaning. Prompt Zipper turns that into a tool anyone can use.
 
-### What PromptZip does
-PromptZip is a Chrome extension that shortens a prompt before you send it. It:
+### What Prompt Zipper does
+Prompt Zipper is a Chrome extension that shortens a prompt before you send it. It:
 1. Takes your prompt (pasted into the popup, selected on a page, or typed into a chat box).
 2. Produces a shorter version with the same meaning.
 3. Shows the before and after token counts and highlights what changed.
@@ -24,7 +24,7 @@ PromptZip is a Chrome extension that shortens a prompt before you send it. It:
 |---|---|
 | **Meaning first** | A shorter prompt that changes what you asked for is a failure. Code, URLs, numbers, names and quoted text are never changed. |
 | **You stay in control** | Every change is visible and reversible, and nothing is sent automatically. |
-| **Local by default** | Compression runs in your browser. No accounts, no analytics, no PromptZip servers. |
+| **Local by default** | Compression runs in your browser. No accounts, no analytics, no Prompt Zipper servers. |
 | **Many methods** | Compression methods are plugins. We compare them, pick the best one for each prompt, or chain them together. |
 | **Open** | Anyone can add a method, a rule or a test prompt. |
 
@@ -44,7 +44,7 @@ PromptZip is a Chrome extension that shortens a prompt before you send it. It:
 
 ### 2.2 Repository layout
 ```
-promptzip/
+prompt-zipper/
 ├── src/
 │   ├── core/            # Pure library with no browser APIs; runs in Node and the extension
 │   │   ├── types.ts     # Compressor interface and result types
@@ -125,7 +125,7 @@ Protected spans are masked before a method runs and restored afterwards, so no m
 **Done when:** median token reduction on the benchmark is at least 15%, protected spans stay 100% intact, and all tests pass.
 
 ### Beta: it fits your workflow (testers, installed from a GitHub release zip)
-**Goal:** use PromptZip where people actually write prompts, and compare methods.
+**Goal:** use Prompt Zipper where people actually write prompts, and compare methods.
 
 - [ ] In-page "Zip" button on ChatGPT, Claude.ai and Gemini
 - [ ] Right-click menu: "Zip selected text"

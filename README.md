@@ -1,4 +1,4 @@
-# PromptZip
+# Prompt Zipper
 
 A Chrome extension that shortens your prompts without losing their meaning, so they use fewer tokens.
 
@@ -6,12 +6,12 @@ A Chrome extension that shortens your prompts without losing their meaning, so t
 
 ## Why
 
-Prompts and rule files often carry extra words that cost tokens without adding meaning. PromptZip removes them and keeps the content.
+Prompts and rule files often carry extra words that cost tokens without adding meaning. Prompt Zipper removes them and keeps the content.
 
 ## How it works
 
 1. Paste or select a prompt, or click **Zip** next to a chat box.
-2. PromptZip shortens it and keeps code, URLs, numbers and quotes unchanged.
+2. Prompt Zipper shortens it and keeps code, URLs, numbers and quotes unchanged.
 3. You see the token savings and what changed, and you choose whether to keep it.
 
 Compression runs locally in your browser by default.
@@ -28,11 +28,11 @@ Details: [docs/PLAN.md](docs/PLAN.md)
 
 ## Contributing
 
-PromptZip is an open project and contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Prompt Zipper is an open project and contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Privacy
 
-PromptZip does not collect personal data. We may use different methods to compress/minimize prompts in order to compare, select, or merge those methods.
+Prompt Zipper does not collect personal data. We may use different methods to compress/minimize prompts in order to compare, select, or merge those methods.
 
 ## License
 
