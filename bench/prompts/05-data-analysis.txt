@@ -1,0 +1,8 @@
+I have a dataset with 12,000 rows of sales data. The columns are: date, region, product, units, and revenue. I want you to analyze it and give me a summary.
+
+Specifically, I would really like to know the following things:
+1. Which region has the highest total revenue?
+2. Which product sells the most units in each region?
+3. Is there a seasonal pattern in the data? Please look at monthly totals in order to answer this.
+
+It is worth noting that some rows have missing values in the "units" column. Please basically just skip those rows, but tell me how many rows you skipped. In my opinion, a short table would be the best format for the answers, followed by a few sentences of explanation.

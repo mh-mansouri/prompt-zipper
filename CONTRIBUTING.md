@@ -6,7 +6,44 @@ Thanks for your interest in helping.
 
 1. Fork the repo and create a branch from `main`.
 2. Make your change. Keep each pull request focused on one thing.
-3. Describe what you changed and why in the pull request.
+3. Run `npm run check` (types, lint, formatting, tests and build). CI runs the same checks.
+4. Describe what you changed and why in the pull request.
+
+## Commands
+
+| Command                          | What it does                                      |
+| -------------------------------- | ------------------------------------------------- |
+| `npm install`                    | Install dependencies                              |
+| `npm run build`                  | Build the extension into `dist/`                  |
+| `npm run dev`                    | Rebuild `dist/` on every change                   |
+| `npm test`                       | Run the tests                                     |
+| `npm run bench`                  | Show token savings on the benchmark prompts       |
+| `npm run bench -- --show=normal` | Also print each output, to check meaning was kept |
+| `npm run check`                  | Everything CI runs                                |
+
+## Where things live
+
+- `src/core/`: the pipeline, protected spans and token counting. No browser APIs, so it also runs in Node.
+- `src/methods/`: compression methods. Each method implements `Compressor` from `src/core/types.ts`.
+- `src/methods/rules/rules.ts`: the rule list.
+- `src/extension/`: the Chrome extension (manifest and popup).
+- `bench/`: benchmark prompts and script. See [bench/README.md](bench/README.md).
+
+## Adding a rule
+
+1. Add it to the right list in `src/methods/rules/rules.ts`:
+   - **Light:** exact equivalents only ("in order to" → "to").
+   - **Normal:** politeness and filler that carry no instruction.
+   - **Aggressive:** hedges, intensifiers and articles.
+2. Add at least one example to `EXAMPLES` in `tests/rules.test.ts`. The tests fail if a rule has none.
+3. If the phrase can also carry meaning ("will please the audience"), add a case to `UNCHANGED` showing it is kept.
+4. Run `npm run bench -- --show=normal` and read the outputs.
+
+## Adding a method
+
+1. Create `src/methods/<id>/index.ts` that exports a `Compressor`.
+2. Register it in `METHODS` in `src/methods/index.ts`.
+3. Add tests. The benchmark picks it up automatically.
 
 ## Ideas welcome
 

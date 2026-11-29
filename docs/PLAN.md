@@ -7,42 +7,49 @@ This document covers what Prompt Zipper is, how it will be built, and the three 
 ## 1. Overview
 
 ### The problem
+
 Prompts, system prompts and rule files are full of words that cost tokens but add no meaning: politeness ("Could you please..."), filler ("It is important to note that..."), wordy phrases ("in order to") and repetition. Every extra token costs money, slows responses, and uses up the context window.
 
 ### Where the idea came from
+
 While working on another project, asking Claude to compress the project rules showed that many words could be removed without losing any meaning. Prompt Zipper turns that into a tool anyone can use.
 
 ### What Prompt Zipper does
+
 Prompt Zipper is a Chrome extension that shortens a prompt before you send it. It:
+
 1. Takes your prompt (pasted into the popup, selected on a page, or typed into a chat box).
 2. Produces a shorter version with the same meaning.
 3. Shows the before and after token counts and highlights what changed.
 4. Lets you accept, edit or undo the result. It never sends anything on your behalf.
 
 ### Principles
-| Principle | What it means |
-|---|---|
-| **Meaning first** | A shorter prompt that changes what you asked for is a failure. Code, URLs, numbers, names and quoted text are never changed. |
-| **You stay in control** | Every change is visible and reversible, and nothing is sent automatically. |
-| **Local by default** | Compression runs in your browser. No accounts, no analytics, no Prompt Zipper servers. |
-| **Many methods** | Compression methods are plugins. We compare them, pick the best one for each prompt, or chain them together. |
-| **Open** | Anyone can add a method, a rule or a test prompt. |
+
+| Principle               | What it means                                                                                                                |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| **Meaning first**       | A shorter prompt that changes what you asked for is a failure. Code, URLs, numbers, names and quoted text are never changed. |
+| **You stay in control** | Every change is visible and reversible, and nothing is sent automatically.                                                   |
+| **Local by default**    | Compression runs in your browser. No accounts, no analytics, no Prompt Zipper servers.                                       |
+| **Many methods**        | Compression methods are plugins. We compare them, pick the best one for each prompt, or chain them together.                 |
+| **Open**                | Anyone can add a method, a rule or a test prompt.                                                                            |
 
 ---
 
 ## 2. Implementation plan
 
 ### 2.1 Tech stack
-| Area | Choice | Why |
-|---|---|---|
-| Language | TypeScript | Type safety makes contributors' code easier to review |
-| Extension | Chrome Manifest V3 | Required by the Chrome Web Store |
-| Build | Vite | Fast builds, simple config |
-| Tests | Vitest | Same config as Vite; runs the core library in Node |
-| Token counting | `js-tiktoken`, run locally | An approximation that works offline. Claude's tokenizer is not public, so counts are labelled "approx." |
-| Quality | ESLint, Prettier, GitHub Actions CI | Every PR is linted, tested and benchmarked |
+
+| Area           | Choice                              | Why                                                                                                     |
+| -------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Language       | TypeScript                          | Type safety makes contributors' code easier to review                                                   |
+| Extension      | Chrome Manifest V3                  | Required by the Chrome Web Store                                                                        |
+| Build          | Vite                                | Fast builds, simple config                                                                              |
+| Tests          | Vitest                              | Same config as Vite; runs the core library in Node                                                      |
+| Token counting | `js-tiktoken`, run locally          | An approximation that works offline. Claude's tokenizer is not public, so counts are labelled "approx." |
+| Quality        | ESLint, Prettier, GitHub Actions CI | Every PR is linted, tested and benchmarked                                                              |
 
 ### 2.2 Repository layout
+
 ```
 prompt-zipper/
 ├── src/
@@ -65,36 +72,44 @@ prompt-zipper/
 ```
 
 ### 2.3 The method interface
+
 Every compression method implements one small interface, so methods can be added, compared and combined:
 
 ```ts
 interface Compressor {
-  id: string;                 // e.g. "rules"
-  name: string;               // shown in the UI
-  compress(input: string, opts: CompressOptions): Promise<CompressResult>;
+  id: string; // e.g. "rules"
+  name: string; // shown in the UI
+  compress(input: string, opts: CompressOptions): Promise<MethodResult>;
 }
 
-interface CompressResult {
+interface MethodResult {
   output: string;
-  tokensBefore: number;
-  tokensAfter: number;
-  changes: Change[];          // used to show the diff and to undo
+  changes: Change[]; // used to show the diff and to undo
 }
 ```
 
-Protected spans are masked before a method runs and restored afterwards, so no method can change them.
+A method only does the compressing. The pipeline (`zip()` in `src/core/pipeline.ts`) does everything else:
+
+1. Masks protected spans, so the method never sees them.
+2. Runs the method.
+3. Restores the spans. If any span was removed, duplicated or altered, it returns the original text unchanged and sets `intact: false`.
+4. Counts tokens before and after.
+
+See [`src/core/types.ts`](../src/core/types.ts) for the full types.
 
 ### 2.4 Compression methods
-| # | Method | How it works | Runs | Phase |
-|---|---|---|---|---|
-| 1 | **Rules** | Deterministic find-and-replace: filler phrases, politeness, wordy phrases ("in order to" → "to"), extra whitespace and blank lines | Locally | Alpha |
-| 2 | **Structure** | Rewrites long paragraphs of instructions as short bullet lists, and merges duplicate instructions | Locally | Beta |
-| 3 | **LLM rewrite** (opt-in) | Asks an LLM to compress the prompt, using **your own** API key. The text goes straight from your browser to the provider you choose, never to us | Your provider | v0 |
-| 4 | **Token pruning** (research) | A small model running in the browser drops low-information tokens (similar to LLMLingua) | Locally | After v0 |
+
+| #   | Method                       | How it works                                                                                                                                     | Runs          | Phase    |
+| --- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------- | -------- |
+| 1   | **Rules**                    | Deterministic find-and-replace: filler phrases, politeness, wordy phrases ("in order to" → "to"), extra whitespace and blank lines               | Locally       | Alpha    |
+| 2   | **Structure**                | Rewrites long paragraphs of instructions as short bullet lists, and merges duplicate instructions                                                | Locally       | Beta     |
+| 3   | **LLM rewrite** (opt-in)     | Asks an LLM to compress the prompt, using **your own** API key. The text goes straight from your browser to the provider you choose, never to us | Your provider | v0       |
+| 4   | **Token pruning** (research) | A small model running in the browser drops low-information tokens (similar to LLMLingua)                                                         | Locally       | After v0 |
 
 **Comparing, selecting and merging:** the pipeline can run several methods on the same prompt, score each result (tokens saved, protected spans kept, similarity to the original), and either show them side by side, pick the best automatically, or chain them (for example, Rules followed by Structure).
 
 ### 2.5 Measuring quality
+
 - **Benchmark set** (`bench/`): real-world prompts such as coding requests, system prompts and rule files, each with notes on what must be kept.
 - **Metrics** per method:
   - Token reduction (%)
@@ -103,8 +118,10 @@ Protected spans are masked before a method runs and restored afterwards, so no m
 - CI runs the benchmark on every PR and posts the results, so a new rule can't quietly make things worse.
 
 ### 2.6 Privacy and permissions
+
 - No analytics, telemetry or remote logging.
-- Settings are stored in `chrome.storage.local`, on the user's device only.
+- Token counting is local. The tokenizer vocabulary (about 1 MB) is bundled with the extension and never downloaded at runtime.
+- Prompts are never stored. Settings stay on the user's device: in alpha, only the strength level, in the popup's `localStorage`. From beta on, settings move to `chrome.storage.local`.
 - Minimal permissions: `storage`, `activeTab`, `contextMenus`, plus host access only to the chat sites the in-page button supports.
 - LLM rewrite is off by default. When it's on, a clear notice says the prompt will be sent to the chosen provider.
 
@@ -113,18 +130,23 @@ Protected spans are masked before a method runs and restored afterwards, so no m
 ## 3. Phases
 
 ### Alpha: it works (developers, installed with "Load unpacked")
+
 **Goal:** prove that the core compression is useful and safe.
 
-- [ ] Project scaffold: TypeScript, Vite, Vitest, ESLint, Prettier, CI
-- [ ] `core`: compressor interface, protected spans, pipeline, token counting
-- [ ] Method 1: **Rules**, with three strength levels (light, normal, aggressive)
-- [ ] Popup: paste text, click "Zip", see the result with token counts, copy it
-- [ ] Benchmark set v1 (at least 30 prompts) and a benchmark script
-- [ ] Unit tests for every rule and for protected spans
+- [x] Project scaffold: TypeScript, Vite, Vitest, ESLint, Prettier, CI
+- [x] `core`: compressor interface, protected spans, pipeline, token counting
+- [x] Method 1: **Rules**, with three strength levels (light, normal, aggressive), first set of rules
+- [x] Popup: paste text, click "Zip", see the result with token counts, copy it
+- [x] Benchmark script (with `--show=<level>` to read outputs)
+- [ ] Benchmark set v1: at least 30 prompts (5 so far)
+- [x] Unit tests for every rule and for protected spans
+- [ ] More rules, until the Normal median reaches 15% (11% on the first 5 prompts)
+- [ ] Extension icon
 
 **Done when:** median token reduction on the benchmark is at least 15%, protected spans stay 100% intact, and all tests pass.
 
 ### Beta: it fits your workflow (testers, installed from a GitHub release zip)
+
 **Goal:** use Prompt Zipper where people actually write prompts, and compare methods.
 
 - [ ] In-page "Zip" button on ChatGPT, Claude.ai and Gemini
@@ -139,6 +161,7 @@ Protected spans are masked before a method runs and restored afterwards, so no m
 **Done when:** it works reliably on all three sites, the issues testers report are triaged, and no confirmed meaning-loss bugs remain open.
 
 ### v0: first public release (everyone, via the Chrome Web Store)
+
 **Goal:** a stable, documented release that other people can build on.
 
 - [ ] Method 3: **LLM rewrite** (opt-in, uses your own key)
@@ -151,6 +174,7 @@ Protected spans are masked before a method runs and restored afterwards, so no m
 **Done when:** it's published on the Chrome Web Store, the docs are complete, and an outside contributor has merged at least one PR.
 
 ### After v0 (ideas)
+
 - Method 4: token pruning with a small model running in the browser
 - Firefox and Edge versions
 - Shareable rule packs (for example, "coding prompts" or "rule files")
@@ -159,6 +183,7 @@ Protected spans are masked before a method runs and restored afterwards, so no m
 ---
 
 ## 4. How to help right now
+
 - Suggest rules: share wordy phrases and their shorter versions in an issue.
 - Contribute benchmark prompts. Remove any personal data first.
 - Pick an unchecked alpha item and open a draft PR.

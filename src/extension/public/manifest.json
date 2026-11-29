@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Prompt Zipper",
+  "version": "0.0.1",
+  "version_name": "0.0.1-alpha",
+  "description": "Shorten your prompts without losing their meaning. Runs locally in your browser.",
+  "action": {
+    "default_title": "Prompt Zipper",
+    "default_popup": "popup/index.html"
+  },
+  "permissions": []
+}

@@ -1,0 +1,21 @@
+# Project rules
+
+## Code style
+- Please use TypeScript for all new files. Make sure that strict mode is enabled.
+- Each and every function should have a short comment that explains what it does.
+- In order to keep the code easy to read, prefer small functions over large ones.
+- Do not use `any` unless it is absolutely necessary.
+
+## Testing
+- It is very important that you run `npm test` prior to opening a pull request.
+- In the event that a test fails, fix the test or the code before you continue.
+- Make use of the existing test helpers in `tests/helpers.ts` whenever it is possible.
+
+## Commits
+- Please write commit messages in the imperative mood, for example "Add login form".
+- Keep each commit focused on one change. A large number of unrelated changes in one commit makes review difficult.
+
+
+
+## Notes
+Note that the API base URL is configured in `.env` and should never be committed.

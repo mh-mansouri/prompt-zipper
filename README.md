@@ -2,7 +2,7 @@
 
 A Chrome extension that shortens your prompts without losing their meaning, so they use fewer tokens.
 
-> **Status:** Planning. See the full [plan](docs/PLAN.md).
+> **Status:** Alpha in progress. See the full [plan](docs/PLAN.md).
 
 ## Why
 
@@ -14,17 +14,32 @@ Prompts and rule files often carry extra words that cost tokens without adding m
 2. Prompt Zipper shortens it and keeps code, URLs, numbers and quotes unchanged.
 3. You see the token savings and what changed, and you choose whether to keep it.
 
-Compression runs locally in your browser by default.
+Compression runs locally in your browser by default. Token counts are local too: the tokenizer (about 1 MB) is bundled with the extension, so counting needs no network access. Counts are approximate, because Claude's tokenizer is not public.
 
 ## Roadmap
 
-| Phase | Who it's for | Highlights |
-|---|---|---|
-| **Alpha** | Developers | Core library, rule-based method, popup, benchmark set |
-| **Beta** | Testers | In-page button on ChatGPT, Claude.ai and Gemini; diff view; compare and chain methods |
-| **v0** | Everyone (Chrome Web Store) | Opt-in LLM rewrite, auto-select the best method, contributor guide |
+| Phase     | Who it's for                | Highlights                                                                            |
+| --------- | --------------------------- | ------------------------------------------------------------------------------------- |
+| **Alpha** | Developers                  | Core library, rule-based method, popup, benchmark set                                 |
+| **Beta**  | Testers                     | In-page button on ChatGPT, Claude.ai and Gemini; diff view; compare and chain methods |
+| **v0**    | Everyone (Chrome Web Store) | Opt-in LLM rewrite, auto-select the best method, contributor guide                    |
 
 Details: [docs/PLAN.md](docs/PLAN.md)
+
+## Try the alpha
+
+You need [Node.js](https://nodejs.org/) 20 or newer.
+
+```sh
+npm install
+npm run build
+```
+
+Then, in Chrome:
+
+1. Open `chrome://extensions` and turn on **Developer mode**.
+2. Click **Load unpacked** and select the `dist` folder.
+3. Click the Prompt Zipper icon, paste a prompt, and click **Zip**.
 
 ## Contributing
 

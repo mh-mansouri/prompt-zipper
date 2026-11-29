@@ -1,0 +1,12 @@
+Hi! I was wondering if you could help me with something. I have a Python function that is supposed to read a CSV file and return the average of the "price" column, but it is not working. Could you please take a look at it and tell me what is wrong?
+
+```python
+def avg_price(path):
+    rows = open(path).read().split("\n")
+    total = 0
+    for r in rows[1:]:
+        total += float(r.split(",")[2])
+    return total / len(rows)
+```
+
+I think that the problem is related to the last line, but I am not really sure. In order to make it easier for me to understand, please explain the bug first and then show me a fixed version. It is important to note that the file has a header row and it may have an empty line at the end. Thanks in advance!

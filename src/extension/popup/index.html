@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Prompt Zipper</title>
+    <link rel="stylesheet" href="./popup.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Prompt Zipper</h1>
+      <label>
+        Strength
+        <select id="level">
+          <option value="light">Light</option>
+          <option value="normal" selected>Normal</option>
+          <option value="aggressive">Aggressive</option>
+        </select>
+      </label>
+    </header>
+
+    <main>
+      <label for="input" class="sr-only">Your prompt</label>
+      <textarea id="input" rows="8" placeholder="Paste your prompt here…" autofocus></textarea>
+
+      <button id="zip" type="button" class="primary">Zip <kbd>Ctrl+Enter</kbd></button>
+
+      <section id="result" hidden>
+        <p id="stats" aria-live="polite"></p>
+        <p id="warning" class="warning" hidden></p>
+        <label for="output" class="sr-only">Shortened prompt</label>
+        <textarea id="output" rows="8" readonly></textarea>
+        <button id="copy" type="button">Copy</button>
+      </section>
+    </main>
+
+    <footer>Runs locally. Your prompt never leaves your browser.</footer>
+
+    <script type="module" src="./popup.ts"></script>
+  </body>
+</html>
