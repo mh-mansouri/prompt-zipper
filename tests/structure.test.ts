@@ -124,6 +124,21 @@ describe('structure: meaning is kept', () => {
     }
   });
 
+  it('keeps a removed line next to a merge as its own change', async () => {
+    const rules = 'Do not edit files. Do not run commands. Do not push.';
+    const r = await run(
+      `${rules}
+
+
+
+Thanks!`,
+      'normal',
+      rulesAndStructure,
+    );
+    const merge = r.diff.hunks.find((h) => h.kind === 'change' && h.after.includes('Do not:'));
+    expect(merge).toMatchObject({ before: rules });
+  });
+
   it('is fast on long input', async () => {
     const start = performance.now();
     for (const s of ['Do not a b. ', '- Never x y\n', '**', '. ', ' ', 'a']) {

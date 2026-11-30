@@ -1,0 +1,44 @@
+/* The diff view, shared by the popup and the in-page panel. */
+.diff {
+  overflow: auto;
+  padding: 8px;
+  font:
+    13px/1.6 ui-monospace,
+    'Cascadia Mono',
+    Consolas,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.change {
+  cursor: pointer;
+  border-radius: 3px;
+}
+
+.change:hover,
+.change:focus-visible {
+  outline: 2px solid var(--accent);
+}
+
+.change del {
+  background: var(--del-bg);
+  color: var(--del-fg);
+}
+
+.change ins {
+  background: var(--ins-bg);
+  color: var(--ins-fg);
+  text-decoration: none;
+}
+
+.change.undone {
+  border-bottom: 2px dotted var(--muted);
+}
+
+.change.blocked {
+  cursor: default;
+  border-bottom: 1px solid var(--border);
+}

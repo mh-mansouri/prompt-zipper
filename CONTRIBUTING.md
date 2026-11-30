@@ -26,7 +26,10 @@ Thanks for your interest in helping.
 - `src/core/`: the pipeline, protected spans and token counting. No browser APIs, so it also runs in Node.
 - `src/methods/`: compression methods. Each method implements `Compressor` from `src/core/types.ts`.
 - `src/methods/rules/rules.ts`: the rule list.
-- `src/extension/`: the Chrome extension (manifest and popup).
+- `src/extension/popup/`: the popup.
+- `src/extension/content/`: the in-page button and panel. `sites.ts` lists the supported sites.
+- `src/extension/background/`: compresses text for the in-page button.
+- `scripts/build.mjs`: builds all of them into `dist/`.
 - `bench/`: benchmark prompts and script. See [bench/README.md](bench/README.md).
 
 ## Adding a rule

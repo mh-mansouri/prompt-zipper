@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Prompt Zipper</title>
+    <link rel="stylesheet" href="../shared/diff.css" />
     <link rel="stylesheet" href="./popup.css" />
   </head>
   <body>
@@ -33,13 +34,20 @@
           <button id="show-result" type="button" aria-pressed="false">Result</button>
           <button id="undo-all" type="button" class="end">Undo all</button>
         </div>
-        <div id="diff" tabindex="0" role="group" aria-label="Changes. Select one to undo it."></div>
+        <div
+          id="diff"
+          class="diff"
+          tabindex="0"
+          role="group"
+          aria-label="Changes. Select one to undo it."
+        ></div>
         <label for="output" class="sr-only">Shortened prompt</label>
         <textarea id="output" rows="7" readonly hidden></textarea>
         <button id="copy" type="button">Copy</button>
       </section>
     </main>
 
+    <p id="site-status" hidden></p>
     <footer>Runs locally. Your prompt never leaves your browser.</footer>
 
     <script type="module" src="./popup.ts"></script>

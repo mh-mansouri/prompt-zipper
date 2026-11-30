@@ -44,7 +44,7 @@ export async function zip(
       masked,
       result.output,
       spans,
-      result.changes.filter((c) => c.atomic).map((c) => c.after),
+      result.changes.filter((c) => c.atomic),
     ),
     intact: true,
   };

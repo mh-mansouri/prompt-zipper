@@ -123,7 +123,8 @@ See [`src/core/types.ts`](../src/core/types.ts) for the full types.
 - No analytics, telemetry or remote logging.
 - Token counting is local. The tokenizer vocabulary (about 1 MB) is bundled with the extension and never downloaded at runtime.
 - Prompts are never stored. Settings stay on the user's device: in alpha, only the strength level, in the popup's `localStorage`. From beta on, settings move to `chrome.storage.local`.
-- Minimal permissions: `storage`, `activeTab`, `contextMenus`, plus host access only to the chat sites the in-page button supports.
+- Minimal permissions. Now: access to `claude.ai` only, for the in-page button. Later, if needed: `storage`, `activeTab`, `contextMenus` and the other supported chat sites.
+- The in-page button reads the message only when clicked, changes it only on "Use this", and never sends it. Compression runs in the extension's background worker.
 - LLM rewrite is off by default. When it's on, a clear notice says the prompt will be sent to the chosen provider.
 
 ---
@@ -148,23 +149,24 @@ See [`src/core/types.ts`](../src/core/types.ts) for the full types.
 
 **Done when:** protected spans stay 100% intact, every phrase in `bench/keep.json` survives, all tests pass, and the extension works when loaded in Chrome.
 
-The original alpha target, a 15% median saving at Normal, moved to beta. Short, direct prompts have little to remove, so rules alone did not reach it without risking meaning.
-
 ### Beta: it fits your workflow (testers, installed from a GitHub release zip)
 
 **Goal:** use Prompt Zipper where people actually write prompts, and compare methods.
 
-- [ ] In-page "Zip" button on ChatGPT, Claude.ai and Gemini
+- [x] In-page "Zip" button on Claude.ai, tested on the live site
+- [ ] In-page "Zip" button on ChatGPT and Gemini
 - [ ] Right-click menu: "Zip selected text"
 - [x] Diff view in the popup that highlights removed and changed words. Click a change to undo it
 - [x] Method 2: **Structure**. Turning paragraphs into bullets was dropped: it made 20 of 21 benchmark paragraphs longer
 - [ ] Comparison view: run several methods and pick a result
 - [x] Chaining: run methods in sequence (the popup uses Rules, then Structure)
 - [ ] Options page: default method, strength level, sites the button appears on
-- [ ] Reach a 15% median saving at Normal on the benchmark, with Rules and Structure together. Now 8.9% (8.2% with Rules alone); Structure mostly helps rule files
+- [x] Report savings on the benchmark: 8.9% median at Normal with Rules + Structure (8.2% with Rules alone). Structure mostly helps rule files
 - [ ] GitHub issue templates for bugs, new rules and meaning-loss reports
 
-**Done when:** it works reliably on all three sites, the median saving at Normal is at least 15%, the issues testers report are triaged, and no confirmed meaning-loss bugs remain open.
+A 15% median saving was a target for alpha, then beta, and was dropped as a requirement: short, direct prompts have little to remove, and safe local methods should not be pushed to remove more. The benchmark still reports savings.
+
+**Done when:** it works reliably on all three sites, the issues testers report are triaged, and no confirmed meaning-loss bugs remain open.
 
 ### v0: first public release (everyone, via the Chrome Web Store)
 
@@ -185,6 +187,13 @@ The original alpha target, a 15% median saving at Normal, moved to beta. Short, 
 - Firefox and Edge versions
 - Shareable rule packs (for example, "coding prompts" or "rule files")
 - A command-line tool and npm package built on `core`, for compressing files such as `CLAUDE.md`
+
+### Ideas saved for later
+
+- Remember the chosen strength in the in-page panel. Comes with the options page, because it needs the `storage` permission.
+- A view with only the short text, and the changes behind a button. Open question: seeing what was removed is what makes it safe.
+- The Zip button inside the site's own toolbar. Open question: it could break whenever the site changes.
+- Shorten while typing. Open question: it conflicts with reading the message only on click.
 
 ---
 

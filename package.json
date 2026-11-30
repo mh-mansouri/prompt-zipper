@@ -9,8 +9,8 @@
     "node": "^22.13.0 || >=24"
   },
   "scripts": {
-    "dev": "vite build --watch",
-    "build": "vite build",
+    "dev": "node scripts/build.mjs --watch",
+    "build": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -25,9 +25,11 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@types/chrome": "^0.3.9",
     "@types/node": "^26.6.11",
     "eslint": "^10.16.0",
     "globals": "^17.14.0",
+    "happy-dom": "^21.0.4",
     "prettier": "^3.10.1",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",

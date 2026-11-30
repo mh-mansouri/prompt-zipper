@@ -19,5 +19,3 @@ For each prompt and each level, the script prints the token savings. It fails if
 4. List the phrases that must survive in `keep.json`: the task, limits, negations and facts. Copy them from the prompt. If a method may reword a phrase, use a list: the prompt's own wording first, then the accepted ones.
 
 Write prompts the way people really write them. Do not add filler to raise the score.
-
-The beta target is a median saving of at least 15% at the Normal level.

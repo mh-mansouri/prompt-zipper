@@ -7,6 +7,12 @@ import { restore, unmask, type ProtectedSpan, type RestoreResult } from './prote
 export type Hunk =
   { kind: 'same'; text: string } | { kind: 'change'; before: string; after: string };
 
+/** A change that must be undone as a whole: its text before and after. */
+export interface AtomicPiece {
+  before: string;
+  after: string;
+}
+
 export interface Diff {
   /** Masked text. Use hunkText() to show it and applyDiff() to build the result. */
   hunks: Hunk[];
@@ -24,7 +30,7 @@ export function diffTexts(
   after: string,
   spans: readonly ProtectedSpan[] = [],
   /** Pieces of `after` that must be undone as a whole. */
-  atomic: readonly string[] = [],
+  atomic: readonly AtomicPiece[] = [],
 ): Diff {
   const a = before.match(TOKEN) ?? [];
   const b = after.match(TOKEN) ?? [];
@@ -103,55 +109,72 @@ function joinAcrossSpaces(hunks: Hunk[]): Hunk[] {
   return out;
 }
 
-/** Joins all hunks that touch an atomic piece, so it has a single undo. */
+/** Joins the hunks of each atomic piece, so it has a single undo. */
 function joinAtomic(
   hunks: Hunk[],
   before: string,
   after: string,
-  atomic: readonly string[],
+  atomic: readonly AtomicPiece[],
 ): Hunk[] {
-  const ranges: [number, number][] = [];
-  for (const piece of new Set(atomic)) {
-    if (piece === '') continue;
-    let at = after.indexOf(piece);
+  let current = hunks;
+  for (const piece of atomic) {
+    if (piece.after === '') continue;
+    let at = after.indexOf(piece.after);
     // Not found: a later step changed it. One undo for everything is the safe answer.
     if (at === -1) return [{ kind: 'change', before, after }];
-    for (; at !== -1; at = after.indexOf(piece, at + 1)) ranges.push([at, at + piece.length]);
-  }
-
-  let current = hunks;
-  for (const [start, end] of ranges) {
-    const out: Hunk[] = [];
-    let group: { kind: 'change'; before: string; after: string } | undefined;
-    let pos = 0;
-    for (const h of current) {
-      const text = h.kind === 'same' ? h.text : h.after;
-      const from = pos;
-      pos += text.length;
-      const outside =
-        pos < start || from > end || (h.kind === 'same' && (pos <= start || from >= end));
-      if (outside) {
-        out.push(h);
-        continue;
-      }
-      // Only the part of unchanged text that lies inside the piece joins the group.
-      const cutStart = h.kind === 'same' ? Math.max(start - from, 0) : 0;
-      const cutEnd = h.kind === 'same' ? Math.min(end - from, text.length) : text.length;
-      if (cutStart > 0) out.push({ kind: 'same', text: text.slice(0, cutStart) });
-      if (!group) {
-        group = { kind: 'change', before: '', after: '' };
-        out.push(group);
-      }
-      const inside = text.slice(cutStart, cutEnd);
-      group.before += h.kind === 'same' ? inside : h.before;
-      group.after += inside;
-      if (cutEnd < text.length) out.push({ kind: 'same', text: text.slice(cutEnd) });
+    for (; at !== -1; at = after.indexOf(piece.after, at + 1)) {
+      const end = at + piece.after.length;
+      // Leave a removed line next to the piece on its own, but only if the piece is then complete.
+      const tight = joinRange(current, at, end, true);
+      current = tight.before.includes(piece.before)
+        ? tight.hunks
+        : joinRange(current, at, end, false).hunks;
     }
-    current = out;
   }
   return current.map((h) =>
     h.kind === 'change' && h.before === h.after ? { kind: 'same', text: h.after } : h,
   );
+}
+
+/** Joins all hunks that touch a range of the new text into one change. */
+function joinRange(
+  hunks: readonly Hunk[],
+  start: number,
+  end: number,
+  skipRemovedLines: boolean,
+): { hunks: Hunk[]; before: string } {
+  const out: Hunk[] = [];
+  let group: { kind: 'change'; before: string; after: string } | undefined;
+  let pos = 0;
+  for (const h of hunks) {
+    const text = h.kind === 'same' ? h.text : h.after;
+    const from = pos;
+    pos += text.length;
+    const removedLine =
+      skipRemovedLines &&
+      h.kind === 'change' &&
+      h.after === '' &&
+      ((from === end && h.before.startsWith('\n')) || (from === start && h.before.endsWith('\n')));
+    const outside =
+      pos < start || from > end || (h.kind === 'same' && (pos <= start || from >= end));
+    if (outside || removedLine) {
+      out.push(h);
+      continue;
+    }
+    // Only the part of unchanged text that lies inside the range joins the group.
+    const cutStart = h.kind === 'same' ? Math.max(start - from, 0) : 0;
+    const cutEnd = h.kind === 'same' ? Math.min(end - from, text.length) : text.length;
+    if (cutStart > 0) out.push({ kind: 'same', text: text.slice(0, cutStart) });
+    if (!group) {
+      group = { kind: 'change', before: '', after: '' };
+      out.push(group);
+    }
+    const inside = text.slice(cutStart, cutEnd);
+    group.before += h.kind === 'same' ? inside : h.before;
+    group.after += inside;
+    if (cutEnd < text.length) out.push({ kind: 'same', text: text.slice(cutEnd) });
+  }
+  return { hunks: out, before: group?.before ?? '' };
 }
 
 /** Myers' O(ND) diff: index pairs of the tokens that both lists share, in order. */

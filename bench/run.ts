@@ -13,7 +13,6 @@ import { LEVELS, zip, type Level } from '../src/core';
 import { METHODS } from '../src/methods';
 
 const PROMPTS_DIR = join(import.meta.dirname, 'prompts');
-const TARGET_MEDIAN = 15; // Beta goal for the Normal level, in percent.
 const SHOW = process.argv.find((a) => a.startsWith('--show='))?.slice('--show='.length) as
   Level | undefined;
 
@@ -99,10 +98,6 @@ for (const method of METHODS) {
     ...Object.fromEntries(LEVELS.map((l) => [l, `${pct(total, totals[l]).toFixed(1)}%`])),
   });
   console.table(rows, ['prompt', 'tokens', ...LEVELS]);
-
-  const normal = median(savings.normal);
-  const status = normal >= TARGET_MEDIAN ? 'met' : 'not met yet';
-  console.log(`Beta target (Normal median >= ${TARGET_MEDIAN}%): ${status}`);
 }
 
 if (problems.length > 0) {

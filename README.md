@@ -41,13 +41,15 @@ Then, in Chrome:
 
 1. Open `chrome://extensions` and turn on **Developer mode**.
 2. Click **Load unpacked** and select the `dist` folder.
-3. Click the Prompt Zipper icon, paste a prompt, and click **Zip**.
+3. Click the Prompt Zipper icon, paste a prompt, and click **Zip**. Or type a message on claude.ai and click **Zip** above the message box.
 
 ## Contributing
 
 Prompt Zipper is an open project and contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Privacy
+
+The extension asks for access to claude.ai, to show a **Zip** button next to the message box. It reads your message only when you click **Zip**, changes it only when you click **Use this**, and never sends it. Your prompts are not stored and do not leave your browser.
 
 Prompt Zipper does not collect personal data. We may use different methods to compress/minimize prompts in order to compare, select, or merge those methods.
 

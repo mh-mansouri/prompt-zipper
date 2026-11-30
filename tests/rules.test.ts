@@ -123,6 +123,12 @@ const UNCHANGED: [name: string, level: Level, input: string][] = [
   ['shell dots', 'normal', 'Run git add . and commit.'],
   ['empty CSV cells', 'aggressive', 'Parse this row: a,,b,c'],
   ['CSV rows with words', 'aggressive', 'id,name,note\nx,the cat,please call'],
+  ['CSV rows with empty last cells', 'aggressive', '1,the cat,\n2,please call,'],
+  ['two-column CSV rows', 'aggressive', '1,please call the cat\n2,in order to'],
+  ['CSV rows whose commas are in one word', 'aggressive', 'x,y,the cat\nz,w,please call'],
+  ['one CSV row with words', 'aggressive', 'Row: x,the cat,please call'],
+  ['a comma list in a sentence', 'aggressive', 'Sort by the,a,please now.'],
+  ['a quote next to a comma list', 'aggressive', 'Say "x,y,z (w)" and "please wait, the a" now.'],
   ['tab-separated data', 'aggressive', 'name\t\tthe value'],
   ['space-aligned data', 'aggressive', 'NAME    READY   STATUS\nthe-app 1/1     Running'],
   ['Markdown tables', 'aggressive', '| the | a   | please |'],
@@ -180,6 +186,19 @@ describe('rules: meaning is kept', () => {
     for (const l of LEVELS.slice(0, LEVELS.indexOf(level) + 1)) {
       expect((await run(input, l)).output).toBe(input);
     }
+  });
+
+  it('shortens the sentence around a comma list', async () => {
+    const r = await run(
+      'Please read id,name,amount. Please sort it in order to find errors.',
+      'normal',
+    );
+    expect(r.output).toBe('Read id,name,amount. Sort it to find errors.');
+  });
+
+  it('shortens sentences with thousands separators', async () => {
+    const r = await run('Read 12,000 rows in order to start.\nPlease skip 3,000 rows.', 'normal');
+    expect(r.output).toBe('Read 12,000 rows to start.\nSkip 3,000 rows.');
   });
 
   it('keeps doubt: "I think that" never becomes a fact', async () => {

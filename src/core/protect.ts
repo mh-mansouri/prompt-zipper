@@ -16,11 +16,48 @@ const RADIX = 4096;
 const MAX_SPANS = RADIX * RADIX;
 const MARKER = /\uE000([\uE100-\uF0FF])([\uE100-\uF0FF])\uE001/g;
 
+interface Pattern {
+  kind: string;
+  regex: RegExp;
+  /** Extra check on a match, given its position in the whole text. */
+  when?: (match: string, offset: number, whole: string) => boolean;
+}
+
+/** A comma with no space after it, as in data. Not the comma in 12,000. */
+const TIGHT_COMMA = /,(?!\d{3}\b)(?=\S)/g;
+
+/** The number of cells if every comma is tight or ends the line ("2,beta,"), otherwise 0. */
+function cellCount(line: string): number {
+  const text = line.trim();
+  if (text === '' || /,[ \t]/.test(text)) return 0;
+  const tight = (text.match(TIGHT_COMMA) ?? []).length + (text.endsWith(',') ? 1 : 0);
+  return tight === 0 ? 0 : tight + 1;
+}
+
+/**
+ * Is this line a row of comma-separated data, rather than a sentence with a comma list in it?
+ * It is if the line above or below has the same number of cells, or if its commas are spread over
+ * several words ("x,the cat,please call").
+ */
+function isCommaRow(line: string, offset: number, whole: string): boolean {
+  const cells = cellCount(line);
+  if (cells > 0) {
+    const above = whole.slice(whole.lastIndexOf('\n', offset - 2) + 1, Math.max(offset - 1, 0));
+    const end = offset + line.length;
+    const nextEnd = whole.indexOf('\n', end + 1);
+    const below = whole.slice(end + 1, nextEnd === -1 ? undefined : nextEnd);
+    if (cellCount(above) === cells || cellCount(below) === cells) return true;
+  }
+  const words = line.split(/\s+/).map((w) => (w.match(TIGHT_COMMA) ?? []).length);
+  const total = words.reduce((sum, n) => sum + n, 0);
+  return total >= 2 && words.filter((n) => n > 0).length > 1;
+}
+
 /**
  * Order matters: earlier patterns are masked first. A later pattern may contain an earlier
  * marker (e.g. inline code inside a quote); restore() handles that nesting.
  */
-const PATTERNS: readonly { kind: string; regex: RegExp }[] = [
+const PATTERNS: readonly Pattern[] = [
   { kind: 'private-use', regex: /[\uE000-\uF8FF]+/g },
   // A fence closes with the same characters that opened it. An unclosed fence runs to the end.
   {
@@ -41,7 +78,7 @@ const PATTERNS: readonly { kind: string; regex: RegExp }[] = [
   { kind: 'data-row', regex: /^[^\n]*?[^\s.!?:,] {2,}\S[^\n]*?[^\s.!?:,] {2,}\S[^\n]*$/gm },
   { kind: 'data-row', regex: /^[^\n]*?\S {3,}\S[^\n]*$/gm },
   { kind: 'data-row', regex: /^[ \t]*\|[^\n]*\|[ \t]*$/gm },
-  { kind: 'data-row', regex: /^(?:[^\n]*?,(?!\d{3}\b)[^\s\n]){2}[^\n]*$/gm },
+  { kind: 'data-row', regex: /^[^\n]*,[^\n]*$/gm, when: isCommaRow },
   { kind: 'placeholder', regex: /\{\{[^}]*\}\}|\$\{[^}]*\}/g },
   { kind: 'tag', regex: /<\/?[A-Za-z|!][^<>\n]*>/g },
   // The opening mark cannot follow a letter or digit (5" pipe, users' data), so pairs stay in step.
@@ -50,6 +87,8 @@ const PATTERNS: readonly { kind: string; regex: RegExp }[] = [
     kind: 'quote',
     regex: /(?<![\p{L}\p{N}])['‘](?:[^'‘’\n]|(?<=\p{L})['’](?=\p{L}))+['’](?![\p{L}\p{N}])/gu,
   },
+  // A comma list inside a sentence (id,name,amount). After quotes, so it can't cut one in half.
+  { kind: 'comma-list', regex: /(?<!\S)[^\s,]*(?:,[^\s,]*){2,}(?<![.!?;:,])/g },
   { kind: 'email', regex: /\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g },
   { kind: 'url', regex: /\b(?:https?:\/\/|www\.)[^\s<>"'`]*[^\s<>"'`.,;:!?)\]]/g },
   { kind: 'number', regex: /\b\d+(?:[.,:/-]\d+)*%?/g },
@@ -78,9 +117,10 @@ function markerIndex(high: string, low: string): number {
 export function protect(input: string): Masked {
   const spans: ProtectedSpan[] = [];
   let masked = input;
-  for (const { kind, regex } of PATTERNS) {
-    masked = masked.replace(regex, (match: string) => {
+  for (const { kind, regex, when } of PATTERNS) {
+    masked = masked.replace(regex, (match: string, ...rest: unknown[]) => {
       if (match === '') return match;
+      if (when && !when(match, rest.at(-2) as number, rest.at(-1) as string)) return match;
       if (spans.length >= MAX_SPANS) throw new Error('Prompt has too many protected spans');
       spans.push({ kind, text: match });
       return marker(spans.length - 1);
