@@ -8,7 +8,7 @@ Run it with:
 npm run bench
 ```
 
-For each prompt and each level, the script prints the token savings. It fails if any method damages protected text (code, URLs, quotes or numbers).
+For each prompt and each level, the script prints the token savings. It fails if any method damages protected text (code, data, URLs, quotes or numbers), or loses a phrase listed for that prompt in `keep.json`.
 
 ## Adding a prompt
 
@@ -16,4 +16,8 @@ For each prompt and each level, the script prints the token savings. It fails if
 2. Use a realistic prompt: a coding request, a system prompt, a rule file, a writing request and so on.
 3. **Remove all personal data first**: names, emails, company names, keys and private URLs. Use `example.com` for links.
 
-The alpha target is at least 30 prompts and a median saving of at least 15% at the Normal level.
+4. List the phrases that must survive in `keep.json`: the task, limits, negations and facts.
+
+Write prompts the way people really write them. Do not add filler to raise the score.
+
+The beta target is a median saving of at least 15% at the Normal level.

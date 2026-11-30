@@ -1,0 +1,1 @@
+Give me a bash one-liner that finds all .log files larger than 100 MB in the current directory, with the exception of ./archive, and prints their size. It should not delete anything.

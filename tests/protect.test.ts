@@ -45,7 +45,7 @@ describe('protect', () => {
 
   it('fails if a marker is removed', () => {
     const { masked, spans } = protect('Run `npm test` now.');
-    const broken = masked.replace(/./, '');
+    const broken = masked.replace(/\uE000..\uE001/, '');
     expect(restore(broken, spans).ok).toBe(false);
   });
 
@@ -56,11 +56,24 @@ describe('protect', () => {
 
   it('fails if a marker is cut in half', () => {
     const { masked, spans } = protect('Run `npm test` now.');
-    expect(restore(masked.replace('', ''), spans).ok).toBe(false);
+    expect(restore(masked.replace('\uE001', ''), spans).ok).toBe(false);
   });
 
   it('unmask shows the real text in a snippet', () => {
     const { masked, spans } = protect('Please run `npm test` now.');
     expect(unmask(masked.slice(7), spans)).toBe('run `npm test` now.');
+  });
+
+  it('handles more spans than one marker character can index', () => {
+    const input = Array.from({ length: 10_000 }, (_, i) => `"a ${i}"`).join(' ');
+    const { masked, spans } = protect(input);
+    expect(spans.length).toBeGreaterThan(8_000);
+    expect(restore(masked, spans)).toEqual({ ok: true, text: input });
+  });
+
+  it('is fast on long input without spaces or punctuation', () => {
+    const start = performance.now();
+    for (const ch of ['a', ' ', '`', '"', "'", ',', '<', '\n', '1']) protect(ch.repeat(50_000));
+    expect(performance.now() - start).toBeLessThan(5_000);
   });
 });

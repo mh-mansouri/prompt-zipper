@@ -9,5 +9,6 @@ let encoder: Tiktoken | undefined;
 
 export function countTokens(text: string): number {
   encoder ??= new Tiktoken(cl100k_base);
-  return encoder.encode(text).length;
+  // Treat special tokens such as <|endoftext|> as plain text. By default the encoder throws on them.
+  return encoder.encode(text, [], []).length;
 }

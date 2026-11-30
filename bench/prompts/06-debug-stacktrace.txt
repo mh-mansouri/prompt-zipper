@@ -1,0 +1,8 @@
+My Node server crashes when I hit the /orders endpoint. Here is the error:
+
+```
+TypeError: Cannot read properties of undefined (reading 'id')
+    at getOrder (src/orders.js:42:18)
+```
+
+It only happens when the user has no orders. What is the cause and how do I fix it without changing the response format?

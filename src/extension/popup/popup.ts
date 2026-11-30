@@ -42,11 +42,22 @@ async function run(): Promise<void> {
   result.hidden = false;
 }
 
-zipButton.addEventListener('click', () => void run());
+/** Never fail silently: show what went wrong instead of a stale result. */
+function start(): void {
+  run().catch((error: unknown) => {
+    output.value = '';
+    stats.textContent = '';
+    warning.hidden = false;
+    warning.textContent = `Could not shorten this prompt: ${String(error)}`;
+    result.hidden = false;
+  });
+}
+
+zipButton.addEventListener('click', start);
 input.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
     e.preventDefault();
-    void run();
+    start();
   }
 });
 

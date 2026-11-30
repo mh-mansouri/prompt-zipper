@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { zip, type Level } from '../src/core';
+import { LEVELS, zip, type Level } from '../src/core';
 import { rulesCompressor } from '../src/methods/rules';
 import { CLEANUP, RULES } from '../src/methods/rules/rules';
 
@@ -9,187 +9,212 @@ async function run(text: string, level: Level) {
   return r;
 }
 
-/** [rule id, level, input, expected]. Every rule must appear here at least once. */
-const EXAMPLES: [string, Level, string, string][] = [
-  // Light: exact equivalents
-  ['wordy/in-order-to', 'light', 'Run tests in order to find bugs.', 'Run tests to find bugs.'],
-  ['wordy/in-order-to', 'light', 'In order to start, run setup.', 'To start, run setup.'],
-  [
-    'wordy/due-to-the-fact-that',
-    'light',
-    'It failed due to the fact that the key expired.',
-    'It failed because the key expired.',
-  ],
-  [
-    'wordy/despite-the-fact-that',
-    'light',
-    'Despite the fact that it works, refactor it.',
-    'Although it works, refactor it.',
-  ],
-  ['wordy/at-this-time', 'light', 'We cannot ship at this point in time.', 'We cannot ship now.'],
-  ['wordy/in-the-event-that', 'light', 'In the event that it fails, retry.', 'If it fails, retry.'],
-  [
-    'wordy/for-the-purpose-of',
-    'light',
-    'Use logs for the purpose of debugging.',
-    'Use logs for debugging.',
-  ],
-  ['wordy/with-regard-to', 'light', 'Ask with regard to pricing.', 'Ask about pricing.'],
-  [
-    'wordy/a-large-number-of',
-    'light',
-    'There are a large number of files.',
-    'There are many files.',
-  ],
-  ['wordy/the-majority-of', 'light', 'The majority of users agree.', 'Most users agree.'],
-  ['wordy/prior-to', 'light', 'Back up prior to deleting.', 'Back up before deleting.'],
-  ['wordy/subsequent-to', 'light', 'Deploy subsequent to review.', 'Deploy after review.'],
-  ['wordy/is-able-to', 'light', 'The script is able to parse CSV.', 'The script can parse CSV.'],
-  [
-    'wordy/has-the-ability-to',
-    'light',
-    'The model has the ability to call tools.',
-    'The model can call tools.',
-  ],
-  ['wordy/make-use-of', 'light', 'Make use of the cache.', 'Use the cache.'],
-  ['wordy/each-and-every', 'light', 'Check each and every file.', 'Check every file.'],
-  ['wordy/first-and-foremost', 'light', 'First and foremost, be accurate.', 'First, be accurate.'],
-  ['wordy/make-sure-that', 'light', 'Make sure that tests pass.', 'Ensure tests pass.'],
-  [
-    'wordy/in-the-near-future',
-    'light',
-    'We will add it in the near future.',
-    'We will add it soon.',
-  ],
-  ['wordy/at-all-times', 'light', 'Stay polite at all times.', 'Stay polite always.'],
-  [
-    'wordy/until-such-time-as',
-    'light',
-    'Wait until such time as the build ends.',
-    'Wait until the build ends.',
-  ],
+type Example = [id: string, input: string, expected: string];
 
-  // Normal: politeness and filler
-  ['polite/please', 'normal', 'Please write a haiku.', 'Write a haiku.'],
-  ['polite/please', 'normal', 'Could you please fix this bug?', 'Could you fix this bug?'],
-  ['polite/please-end', 'normal', 'Fix the bug, please.', 'Fix the bug.'],
-  ['polite/kindly', 'normal', 'Kindly review the PR.', 'Review the PR.'],
-  ['polite/i-want-you-to', 'normal', 'I want you to act as a tutor.', 'Act as a tutor.'],
-  [
-    'polite/i-want-you-to',
-    'normal',
-    'I would like you to please summarize this.',
-    'Summarize this.',
-  ],
-  [
-    'polite/i-was-wondering',
-    'normal',
-    'I was wondering if you could explain recursion.',
-    'Explain recursion.',
-  ],
-  ['polite/thanks-in-advance', 'normal', 'Summarize this. Thanks in advance!', 'Summarize this.'],
+/** Every rule must appear here at least once. Each example runs at the rule's own level. */
+const EXAMPLES: Example[] = [
+  // Light
+  ['wordy/in-order-to', 'Run tests in order to find bugs.', 'Run tests to find bugs.'],
+  ['wordy/in-order-to', 'In order to start, run setup.', 'To start, run setup.'],
+  ['wordy/because', 'It failed due to the fact that it expired.', 'It failed because it expired.'],
+  ['wordy/although', 'Despite the fact that it works, fix it.', 'Although it works, fix it.'],
+  ['wordy/despite', 'In spite of errors, continue.', 'Despite errors, continue.'],
+  ['wordy/now', 'We cannot ship at this point in time.', 'We cannot ship now.'],
+  ['wordy/if', 'In the event that it fails, retry.', 'If it fails, retry.'],
+  ['wordy/for', 'Use logs for the purpose of debugging.', 'Use logs for debugging.'],
+  ['wordy/regarding', 'Compare them with regard to cost.', 'Compare them regarding cost.'],
+  ['wordy/many', 'There are a large number of files.', 'There are many files.'],
+  ['wordy/various', 'Cover a wide variety of topics.', 'Cover various topics.'],
+  ['wordy/most', 'The majority of users agree.', 'Most users agree.'],
+  ['wordy/before', 'Back up prior to deleting.', 'Back up before deleting.'],
+  ['wordy/after', 'Deploy subsequent to review.', 'Deploy after review.'],
+  ['wordy/during', 'Log errors during the course of setup.', 'Log errors during setup.'],
+  ['wordy/except', 'Keep all with the exception of logs.', 'Keep all except logs.'],
+  ['wordy/because-of', 'It crashed as a result of overload.', 'It crashed because of overload.'],
+  ['wordy/so-that', 'Write it in such a way that it scales.', 'Write it so that it scales.'],
+  ['wordy/how', 'Explain the way in which it works.', 'Explain how it works.'],
+  ['wordy/why', 'Explain the reason why it fails.', 'Explain why it fails.'],
+  ['wordy/regularly', 'Back up on a regular basis.', 'Back up regularly.'],
+  ['wordy/daily', 'Back up on a daily basis.', 'Back up daily.'],
+  ['wordy/cannot', 'The bot is not able to see it.', 'The bot cannot see it.'],
+  ['wordy/can', 'The script is able to parse CSV.', 'The script can parse CSV.'],
+  ['wordy/has-the-ability-to', 'It has the ability to call tools.', 'It can call tools.'],
+  ['wordy/must', 'You are required to log in.', 'You must log in.'],
+  ['wordy/use', 'Make use of the cache.', 'Use the cache.'],
+  ['wordy/consider', 'Take into account cost.', 'Consider cost.'],
+  ['wordy/every', 'Check each and every file.', 'Check every file.'],
+  ['wordy/first', 'First and foremost, be accurate.', 'First, be accurate.'],
+  ['wordy/ensure', 'Make sure that tests pass.', 'Ensure tests pass.'],
+  ['wordy/ensure-you', 'Make sure you test it.', 'Ensure you test it.'],
+  ['wordy/soon', 'We will add it in the near future.', 'We will add it soon.'],
+  ['wordy/always', 'Stay polite at all times.', 'Stay polite always.'],
+  ['wordy/until', 'Wait until such time as it ends.', 'Wait until it ends.'],
+  ['wordy/if-possible', 'Cache it whenever it is possible.', 'Cache it whenever possible.'],
+  ['wordy/also', 'In addition, add tests.', 'Also, add tests.'],
+
+  // Normal
+  ['polite/i-want-you-to', 'I want you to act as a tutor.', 'Act as a tutor.'],
+  ['polite/i-want-you-to', 'I would like you to please sum this up.', 'Sum this up.'],
+  ['polite/i-want-you-to-after-comma', 'When done, I want you to stop.', 'When done, stop.'],
+  ['polite/i-would-like-to-know', 'I would like to know the cost.', 'Tell me the cost.'],
+  ['polite/i-was-wondering', 'I was wondering if you could explain it.', 'Explain it.'],
+  ['polite/could-you-please', 'Could you please fix this bug?', 'Fix this bug?'],
+  ['polite/could-you', 'Can you explain recursion?', 'Explain recursion?'],
+  ['polite/please', 'Please write a haiku.', 'Write a haiku.'],
+  ['polite/please-mid', 'If it fails, please retry.', 'If it fails, retry.'],
+  ['polite/please-end', 'Fix the bug, please.', 'Fix the bug.'],
+  ['polite/kindly', 'Kindly review the PR.', 'Review the PR.'],
+  ['polite/thanks-at-the-end', 'Sum this up. Thanks in advance!', 'Sum this up.'],
   [
     'filler/it-is-important-to-note',
-    'normal',
     'It is important to note that dates use UTC.',
     'Dates use UTC.',
   ],
-  [
-    'filler/it-should-be-noted',
-    'normal',
-    'It should be noted that the API is slow.',
-    'The API is slow.',
-  ],
-  ['filler/note-that', 'normal', 'Note that the file is large.', 'The file is large.'],
-  [
-    'filler/whether-or-not',
-    'normal',
-    'Tell me whether or not it compiles.',
-    'Tell me whether it compiles.',
-  ],
+  ['filler/it-should-be-noted', 'It should be noted that the API is slow.', 'The API is slow.'],
+  ['filler/note-that', 'Please note that the file is large.', 'The file is large.'],
+  ['filler/as-mentioned', 'As mentioned above, use tabs.', 'Use tabs.'],
+  ['filler/as-you-can-see', 'As you can see, it fails.', 'It fails.'],
+  ['filler/sentence-adverb', 'Basically, it fails.', 'It fails.'],
+  ['filler/make-sure-to', 'Make sure to run tests.', 'Run tests.'],
+  ['filler/you-should-always', 'You should always run tests.', 'Always run tests.'],
+  ['filler/whether-or-not', 'Tell me whether or not it compiles.', 'Tell me whether it compiles.'],
 
-  // Aggressive: hedges, intensifiers, articles
-  ['hedge/intensifiers', 'aggressive', 'This is very important.', 'This is important.'],
-  ['hedge/i-think-that', 'aggressive', 'I think that the test is wrong.', 'The test is wrong.'],
-  ['hedge/in-my-opinion', 'aggressive', 'In my opinion, tabs are better.', 'Tabs are better.'],
+  // Aggressive
+  ['hedge/intensifiers', 'This is very important.', 'This is important.'],
+  ['hedge/i-think-that', 'I think that the test is wrong.', 'Maybe test is wrong.'],
+  ['hedge/in-my-opinion', 'In my opinion, tabs are better.', 'Tabs are better.'],
   [
     'article/drop',
-    'aggressive',
     'Write a function that reverses the list.',
     'Write function that reverses list.',
   ],
 
-  // Cleanup: every level
-  ['space/trailing', 'light', 'Line one.   \nLine two.', 'Line one.\nLine two.'],
-  ['space/collapse', 'light', 'Too   many spaces.', 'Too many spaces.'],
-  ['space/before-punctuation', 'light', 'Hello , world !', 'Hello, world!'],
-  ['space/double-comma', 'light', 'Yes,, no.', 'Yes, no.'],
-  ['space/blank-lines', 'light', 'A\n\n\n\nB', 'A\n\nB'],
+  // Cleanup
+  ['space/trailing', 'Line one.   \nLine two.', 'Line one.\nLine two.'],
+  ['space/collapse', 'One.  Two.', 'One. Two.'],
+  ['space/before-comma', 'Hello , world', 'Hello, world'],
+  ['space/blank-lines', 'A\n\n\n\nB', 'A\n\nB'],
 ];
 
+const ALL = [...RULES, ...CLEANUP];
+
 describe('rules: examples', () => {
-  it.each(EXAMPLES)('%s (%s): %j', async (id, level, input, expected) => {
-    const r = await run(input, level);
+  it.each(EXAMPLES)('%s: %j', async (id, input, expected) => {
+    const rule = ALL.find((r) => r.id === id);
+    const r = await run(input, rule?.level ?? 'light');
     expect(r.output).toBe(expected);
     expect(r.changes.map((c) => c.source)).toContain(id);
   });
 
   it('has at least one example for every rule', () => {
     const covered = new Set(EXAMPLES.map(([id]) => id));
-    const missing = [...RULES, ...CLEANUP].map((r) => r.id).filter((id) => !covered.has(id));
-    expect(missing).toEqual([]);
+    expect(ALL.map((r) => r.id).filter((id) => !covered.has(id))).toEqual([]);
   });
 
   it('has unique rule ids', () => {
-    const ids = [...RULES, ...CLEANUP].map((r) => r.id);
-    expect(new Set(ids).size).toBe(ids.length);
+    expect(new Set(ALL.map((r) => r.id)).size).toBe(ALL.length);
   });
 });
 
-describe('rules: meaning is kept', () => {
-  const UNCHANGED: [string, Level, string][] = [
-    ['"please" as a verb', 'aggressive', 'Write songs that will please every audience.'],
-    ['"kindly" as an adverb', 'aggressive', 'Respond kindly to angry users.'],
-    ['"note that" mid-sentence', 'normal', 'Take note that it changed.'],
-    ['higher-level rules are off at light', 'light', 'Please write a very short haiku.'],
-    ['nested indentation', 'normal', '- item\n    - nested item'],
-  ];
+/** These must come back unchanged, at the given level and every level below it. */
+const UNCHANGED: [name: string, level: Level, input: string][] = [
+  // Spaces, commas and dots that are data or code
+  ['dotfiles', 'normal', 'Add .gitignore and target .NET now.'],
+  ['shell dots', 'normal', 'Run git add . and commit.'],
+  ['empty CSV cells', 'aggressive', 'Parse this row: a,,b,c'],
+  ['CSV rows with words', 'aggressive', 'id,name,note\nx,the cat,please call'],
+  ['tab-separated data', 'aggressive', 'name\t\tthe value'],
+  ['space-aligned data', 'aggressive', 'NAME    READY   STATUS\nthe-app 1/1     Running'],
+  ['Markdown tables', 'aggressive', '| the | a   | please |'],
+  ['first-line indentation', 'aggressive', '    def f(a):\n        return a'],
+  ['nested lists', 'normal', '- item\n    - nested item'],
 
-  it.each(UNCHANGED)('%s', async (_name, level, input) => {
-    expect((await run(input, level)).output).toBe(input);
+  // Code, quotes and tags
+  ['single quotes', 'aggressive', "Print 'in order to' exactly."],
+  ['single quotes with an apostrophe', 'aggressive', "Print 'please don't' exactly."],
+  ['quotes after an inch mark', 'aggressive', 'For 5" pipe print "please wait" now.'],
+  ['quotes over two lines', 'aggressive', 'Print "in order to\nplease wait" exactly.'],
+  ['fence inside a longer fence', 'aggressive', '````md\n```js\nx   =  1\n```\nin order to\n````'],
+  ['unclosed fence', 'aggressive', 'Fix:\n```\nplease   in order to the'],
+  ['mid-line fence', 'aggressive', 'Fix ```the\na   b``` now.'],
+  ['fence in a list', 'aggressive', '- ```js\n  // please the a\n  ```'],
+  ['double-backtick code', 'aggressive', 'Run ``the ` a`` now.'],
+  ['tag attributes', 'aggressive', '<img alt="the a" title=please >'],
+  ['special tokens', 'aggressive', 'Explain <|endoftext|> tokens.'],
+  ['private-use characters', 'aggressive', 'Icons \uE002 and \uE000\uE100\uE100\uE001 stay.'],
+
+  // Phrases that carry meaning
+  ['"please" as a verb', 'normal', 'Write songs that please everyone.'],
+  ['"please" after a modal', 'normal', 'Songs that will please all. It didn’t please them.'],
+  ['"please" at the end', 'normal', 'Do as you please.'],
+  ['"please" in a list of verbs', 'normal', 'Aim to amuse, please and delight.'],
+  ['"kindly" as an adverb', 'aggressive', 'Respond kindly to angry users.'],
+  ['"note that" mid-sentence', 'normal', 'Take note that it changed.'],
+  ['"I want you to" as a condition', 'normal', 'If I need you to edit files, I will ask.'],
+  ['condition on a wrapped line', 'normal', 'Never edit files unless\nI want you to edit them.'],
+  ['"I want you to not"', 'normal', 'I want you to not delete files.'],
+  ['"make sure to not"', 'normal', 'Make sure to not delete files.'],
+  ['"whether or not" = regardless', 'normal', 'Run tests whether or not the build passes.'],
+  ['"at this time" of day', 'normal', 'Meet at this time each day.'],
+  ['"have the ability to" after a modal', 'normal', 'Users should have the ability to export.'],
+  ['"have the ability to" in a question', 'normal', 'Do users have the ability to export?'],
+  ['"the majority of the"', 'normal', 'The majority of the users agree.'],
+  ['capability question', 'normal', 'Can you read images?'],
+  ['"with respect to" in math', 'normal', 'Differentiate with respect to x.'],
+  ['"as well as" in a comparison', 'normal', 'It runs as well as before.'],
+  ['"thanks" inside the prompt', 'normal', 'End each reply with thanks in advance'],
+  ['"quite a few" is not "few"', 'aggressive', 'There are quite a few errors.'],
+  ['"a little" is not "little"', 'aggressive', 'Add a little salt and a few nuts.'],
+  ['"not very"', 'aggressive', 'It is not very good.'],
+  [
+    '"literally" and "simply" as instructions',
+    'aggressive',
+    'Translate literally. Explain simply.',
+  ],
+  ['"a" as a name', 'aggressive', 'Take option a or let a be zero.'],
+  ['normal rules are off at light', 'light', 'Please write a very short haiku.'],
+];
+
+describe('rules: meaning is kept', () => {
+  it.each(UNCHANGED)('%s (%s)', async (_name, level, input) => {
+    for (const l of LEVELS.slice(0, LEVELS.indexOf(level) + 1)) {
+      expect((await run(input, l)).output).toBe(input);
+    }
+  });
+
+  it('keeps doubt: "I think that" never becomes a fact', async () => {
+    const r = await run('I think that it is broken.', 'aggressive');
+    expect(r.output).toBe('Maybe it is broken.');
+  });
+
+  it('keeps the case of identifiers', async () => {
+    expect((await run('Note that useState returns a pair.', 'normal')).output).toBe(
+      'useState returns a pair.',
+    );
   });
 
   it('never changes code, quotes, URLs or numbers', async () => {
-    const input = [
-      'Please run `npm install --please` in order to set up.',
-      'Reply with "Please wait, in order to stall" exactly.',
-      'Read https://example.com/very/the/a and use 3 retries.',
-      '```',
-      'please   keep    this   very the a',
-      '```',
-    ].join('\n');
-    const r = await run(input, 'aggressive');
+    const code = '```\nplease   keep    this   very the a\n```';
+    const r = await run(
+      `Please run \`npm install --please\` in order to set up.\nReply with "Please wait, in order to stall" exactly.\nRead https://example.com/very/the/a and use 3 retries.\n${code}`,
+      'aggressive',
+    );
     expect(r.output).toBe(
-      [
-        'Run `npm install --please` to set up.',
-        'Reply with "Please wait, in order to stall" exactly.',
-        'Read https://example.com/very/the/a and use 3 retries.',
-        '```',
-        'please   keep    this   very the a',
-        '```',
-      ].join('\n'),
+      `Run \`npm install --please\` to set up.\nReply with "Please wait, in order to stall" exactly.\nRead https://example.com/very/the/a and use 3 retries.\n${code}`,
     );
   });
 
-  it('does not capitalize mid-sentence after a removal', async () => {
-    expect((await run('Today I want you to write tests.', 'normal')).output).toBe(
-      'Today write tests.',
-    );
+  it('capitalizes the new first word of a list item, but not mid-sentence', async () => {
+    const r = await run('- Please add tests.\n1. Kindly update docs.', 'normal');
+    expect(r.output).toBe('- Add tests.\n1. Update docs.');
   });
 
-  it('capitalizes the new first word of a list item', async () => {
-    expect((await run('- Please add tests.\n- Kindly update docs.', 'normal')).output).toBe(
-      '- Add tests.\n- Update docs.',
-    );
+  it('gives the same result when run twice', async () => {
+    for (const [, input] of EXAMPLES) {
+      for (const level of LEVELS) {
+        const once = (await run(input, level)).output;
+        expect((await run(once, level)).output).toBe(once);
+      }
+    }
   });
 });

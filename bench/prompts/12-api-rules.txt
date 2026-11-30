@@ -1,0 +1,8 @@
+# API guidelines
+
+- All endpoints must return JSON.
+- Use plural nouns for resource names, for example `/users`.
+- In the event that a request is invalid, return 400 along with an error message.
+- Never expose internal ids.
+- Make sure that every list endpoint supports pagination.
+- Dates must be in ISO 8601 format.

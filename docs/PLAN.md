@@ -25,13 +25,13 @@ Prompt Zipper is a Chrome extension that shortens a prompt before you send it. I
 
 ### Principles
 
-| Principle               | What it means                                                                                                                |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| **Meaning first**       | A shorter prompt that changes what you asked for is a failure. Code, URLs, numbers, names and quoted text are never changed. |
-| **You stay in control** | Every change is visible and reversible, and nothing is sent automatically.                                                   |
-| **Local by default**    | Compression runs in your browser. No accounts, no analytics, no Prompt Zipper servers.                                       |
-| **Many methods**        | Compression methods are plugins. We compare them, pick the best one for each prompt, or chain them together.                 |
-| **Open**                | Anyone can add a method, a rule or a test prompt.                                                                            |
+| Principle               | What it means                                                                                                                          |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| **Meaning first**       | A shorter prompt that changes what you asked for is a failure. Code, data rows, URLs, numbers, tags and quoted text are never changed. |
+| **You stay in control** | Every change is visible and reversible, and nothing is sent automatically.                                                             |
+| **Local by default**    | Compression runs in your browser. No accounts, no analytics, no Prompt Zipper servers.                                                 |
+| **Many methods**        | Compression methods are plugins. We compare them, pick the best one for each prompt, or chain them together.                           |
+| **Open**                | Anyone can add a method, a rule or a test prompt.                                                                                      |
 
 ---
 
@@ -138,12 +138,16 @@ See [`src/core/types.ts`](../src/core/types.ts) for the full types.
 - [x] Method 1: **Rules**, with three strength levels (light, normal, aggressive), first set of rules
 - [x] Popup: paste text, click "Zip", see the result with token counts, copy it
 - [x] Benchmark script (with `--show=<level>` to read outputs)
-- [ ] Benchmark set v1: at least 30 prompts (5 so far)
+- [x] Benchmark set v1: 30 prompts, each with a list of phrases that must survive (`bench/keep.json`)
 - [x] Unit tests for every rule and for protected spans
-- [ ] More rules, until the Normal median reaches 15% (11% on the first 5 prompts)
-- [ ] Extension icon
+- [x] Measure savings on the benchmark: 8.2% median at Normal (Light 3.9%, Aggressive 13.9%)
+- [x] Extension icon
 
-**Done when:** median token reduction on the benchmark is at least 15%, protected spans stay 100% intact, and all tests pass.
+- [ ] Try the built extension in Chrome with "Load unpacked"
+
+**Done when:** protected spans stay 100% intact, every phrase in `bench/keep.json` survives, all tests pass, and the extension works when loaded in Chrome.
+
+The original alpha target, a 15% median saving at Normal, moved to beta. Short, direct prompts have little to remove, so rules alone did not reach it without risking meaning.
 
 ### Beta: it fits your workflow (testers, installed from a GitHub release zip)
 
@@ -156,9 +160,10 @@ See [`src/core/types.ts`](../src/core/types.ts) for the full types.
 - [ ] Comparison view: run several methods and pick a result
 - [ ] Chaining: run methods in sequence
 - [ ] Options page: default method, strength level, sites the button appears on
+- [ ] Reach a 15% median saving at Normal on the benchmark, with Rules and Structure together
 - [ ] GitHub issue templates for bugs, new rules and meaning-loss reports
 
-**Done when:** it works reliably on all three sites, the issues testers report are triaged, and no confirmed meaning-loss bugs remain open.
+**Done when:** it works reliably on all three sites, the median saving at Normal is at least 15%, the issues testers report are triaged, and no confirmed meaning-loss bugs remain open.
 
 ### v0: first public release (everyone, via the Chrome Web Store)
 

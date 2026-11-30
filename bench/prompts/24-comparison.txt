@@ -1,0 +1,1 @@
+I'm trying to decide between PostgreSQL and MongoDB for a small booking app. I think that PostgreSQL is the better choice as a result of our need for transactions, but I'm not completely sure. Could you please compare them with regard to transactions, schema changes and hosting cost? Please give me a clear recommendation at the end.

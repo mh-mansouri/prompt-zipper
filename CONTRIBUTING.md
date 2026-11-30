@@ -6,7 +6,7 @@ Thanks for your interest in helping.
 
 1. Fork the repo and create a branch from `main`.
 2. Make your change. Keep each pull request focused on one thing.
-3. Run `npm run check` (types, lint, formatting, tests and build). CI runs the same checks.
+3. Run `npm run check` (types, lint, formatting, tests, build and benchmark). CI runs the same checks.
 4. Describe what you changed and why in the pull request.
 
 ## Commands

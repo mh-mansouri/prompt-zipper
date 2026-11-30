@@ -1,0 +1,1 @@
+That almost works, but the second chart is still empty. I was wondering if you could take another look at the part that loads the data. As I mentioned earlier, the file is loaded from the server, so there may be a delay. Please do not change the colors.

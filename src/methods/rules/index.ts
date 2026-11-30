@@ -3,15 +3,34 @@ import { CLEANUP, RULES, type Rule } from './rules';
 
 const RANK: Record<Level, number> = { light: 0, normal: 1, aggressive: 2 };
 
-/** Temporary mark: "capitalize the next letter". Private-use, so it never appears in input. */
-const CAP = '';
+/** Temporary mark: "capitalize the next letter". The pipeline masks any in the prompt itself. */
+const CAP = '\uE002';
+/** Last character of a protected-span marker (see core/protect.ts). */
+const MARKER_END = '\uE001';
 
-/** True if `offset` is at the start of the text, a sentence, a line or a list item. */
+/** A list bullet, heading, block quote, or a number (which is masked) followed by "." or ")". */
+const LIST_PREFIX = /^[ \t]*(?:[-*+>]|#{1,6}|\uE000..\uE001[.)])[ \t]+$/;
+const ABBREVIATION = /\b(?:e\.g|i\.e|etc|vs|approx|no|fig)\.\s+$/i;
+
+/** True if `offset` is at the start of the text, a sentence, a paragraph or a list item. */
 function isSentenceStart(text: string, offset: number): boolean {
-  if (/^\s*$/.test(text.slice(0, offset))) return true;
-  // The start of the text counts as a line start, so a first-line "- Please..." is a sentence start.
-  const before = (offset <= 12 ? '\n' : '') + text.slice(Math.max(0, offset - 12), offset);
-  return /(?:[.!?]["')\]]?\s+|\n[ \t]*(?:[-*+>]|#{1,6})?[ \t]*)$/.test(before);
+  const lineStart = text.lastIndexOf('\n', offset - 1) + 1;
+  const prefix = text.slice(lineStart, offset);
+  if (LIST_PREFIX.test(prefix)) return true;
+
+  if (prefix.trim() === '') {
+    if (lineStart === 0) return true;
+    // A wrapped line can continue a sentence, so look at how the previous line ended.
+    const prevStart = text.lastIndexOf('\n', lineStart - 2) + 1;
+    const prev = text.slice(prevStart, lineStart - 1).trimEnd();
+    return (
+      prev === '' ||
+      /^[ \t]*#{1,6}[ \t]/.test(prev) ||
+      /[.!?:]$/.test(prev) ||
+      prev.endsWith(MARKER_END)
+    );
+  }
+  return /[.!?]["'”’)\]]?[ \t]+$/.test(prefix) && !ABBREVIATION.test(prefix);
 }
 
 function applyRule(text: string, rule: Rule, changes: Change[]): string {
@@ -29,11 +48,16 @@ function applyRule(text: string, rule: Rule, changes: Change[]): string {
     changes.push({ source: rule.id, before: match, after: replacement });
 
     // A removed phrase that started a sentence: capitalize the word that now starts it.
-    if (replacement === '' && capital && atStart && /^\p{L}/u.test(match)) return CAP;
+    if (replacement === '' && capital && atStart) return CAP;
     return replacement;
   });
   if (!out.includes(CAP)) return out;
-  return out.replace(/(\p{Ll})/gu, (_, c: string) => c.toUpperCase()).replaceAll(CAP, '');
+  // Plain words only. An identifier such as useState or my_var keeps its case.
+  return out
+    .replace(/\uE002(\p{Ll})(?=\p{Ll}*(?:[\s,;:!?]|\.(?:\s|$)|$))/gu, (_, c: string) =>
+      c.toUpperCase(),
+    )
+    .replaceAll(CAP, '');
 }
 
 export const rulesCompressor: Compressor = {
@@ -46,6 +70,7 @@ export const rulesCompressor: Compressor = {
     for (const rule of [...active, ...CLEANUP]) {
       text = applyRule(text, rule, changes);
     }
-    return { output: text.trim(), changes };
+    // Drop blank lines around the prompt, but keep the first line's indentation.
+    return { output: text.replace(/^(?:[ \t]*\n)+/, '').trimEnd(), changes };
   },
 };

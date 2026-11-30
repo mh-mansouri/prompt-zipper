@@ -1,15 +1,16 @@
 import type { Level } from '../../core/types';
 
 /**
- * A find-and-replace rule.
+ * A find-and-replace rule for English prompts.
  *
  * - `find` must use the `g` flag. Add `i` to match any case. The method keeps the original
  *   capitalization ("In order to" -> "To").
  * - `replace` is literal text ('' removes the match). `$1` is not expanded; use lookarounds.
  * - `level` is the lowest level the rule applies at. Higher levels include lower ones.
- * - `startOnly` applies the rule only at the start of a sentence, line or list item.
+ * - `startOnly` applies the rule only at the start of a sentence or list item.
  *
- * Every rule needs at least one example in tests/rules.test.ts.
+ * Meaning first: if a phrase can carry meaning, narrow the rule until it can't, or leave it out.
+ * Every rule needs an example in tests/rules.test.ts. Add the cases it must NOT change there too.
  */
 export interface Rule {
   id: string;
@@ -19,131 +20,177 @@ export interface Rule {
   startOnly?: boolean;
 }
 
+type RuleBody = Omit<Rule, 'level'>;
+
 /** Trailing spaces to remove along with a deleted phrase. */
 const SP = '[ \\t]+';
 
-/** "please" after these words is a verb ("will please the audience"), so it is kept. */
-const NOT_VERB = `(?<!\\b(?:to|will|would|can|could|should|must|might|may|shall|not|n't)[ \\t]+)`;
+/** "most the users" is not English, so these rules skip a following "the", "my", "them"... */
+const NO_DETERMINER =
+  '(?![ \\t]+(?:the|these|those|this|that|its|my|our|your|his|her|their|them|us|it|which|whom)\\b)';
 
-function words(list: string): string {
-  return list
-    .trim()
-    .split(/\s*\|\s*/)
-    .join('|');
+/** After "please", these show it is a verb with an object ("please the audience"), so keep it. */
+const NO_OBJECT =
+  '(?!(?:the|a|an|your|my|our|their|his|her|its|this|these|those|them|him|us|me|everyone|everybody|anyone|all|both|every|any|and|or)\\b)';
+
+/** Requests where "Can you X" can only mean "X", never "are you capable of X". */
+const REQUEST_VERBS =
+  'help me|explain|write|rewrite|summarize|summarise|fix|review|give me|show me|tell me|suggest|draft|refactor|improve|walk me through';
+
+function phrase(id: string, source: string, replace: string): RuleBody {
+  return { id, find: new RegExp(`\\b(?:${source})\\b`, 'gi'), replace };
+}
+
+/** Removes a phrase that opens a sentence, plus the space after it. */
+function opener(id: string, source: string, replace = ''): RuleBody {
+  const find = new RegExp(`\\b(?:${source})${replace === '' ? SP : '\\b'}`, 'gi');
+  return { id, find, replace, startOnly: true };
 }
 
 /** Exact equivalents: same meaning, fewer words. Safe at every level. */
-const WORDY: Rule[] = [
-  { id: 'wordy/in-order-to', find: /\bin order to\b/gi, replace: 'to' },
-  {
-    id: 'wordy/due-to-the-fact-that',
-    find: /\b(?:due|owing) to the fact that\b/gi,
-    replace: 'because',
-  },
-  {
-    id: 'wordy/despite-the-fact-that',
-    find: /\b(?:despite|in spite of) the fact that\b/gi,
-    replace: 'although',
-  },
-  {
-    id: 'wordy/at-this-time',
-    find: /\bat (?:this|the present) (?:point in )?time\b/gi,
-    replace: 'now',
-  },
-  { id: 'wordy/in-the-event-that', find: /\bin the event that\b/gi, replace: 'if' },
-  { id: 'wordy/for-the-purpose-of', find: /\bfor the purpose of\b/gi, replace: 'for' },
-  { id: 'wordy/with-regard-to', find: /\b(?:with|in) regards? to\b/gi, replace: 'about' },
-  { id: 'wordy/a-large-number-of', find: /\ba (?:large|great) number of\b/gi, replace: 'many' },
-  { id: 'wordy/the-majority-of', find: /\b(?:the|a) majority of\b/gi, replace: 'most' },
-  { id: 'wordy/prior-to', find: /\bprior to\b/gi, replace: 'before' },
-  { id: 'wordy/subsequent-to', find: /\bsubsequent to\b/gi, replace: 'after' },
-  { id: 'wordy/is-able-to', find: /\b(?:is|are) able to\b/gi, replace: 'can' },
-  {
-    id: 'wordy/has-the-ability-to',
-    find: /\b(?:has|have) the (?:ability|capability) to\b/gi,
-    replace: 'can',
-  },
-  { id: 'wordy/make-use-of', find: /\bmake use of\b/gi, replace: 'use' },
-  { id: 'wordy/each-and-every', find: /\beach and every\b/gi, replace: 'every' },
-  { id: 'wordy/first-and-foremost', find: /\bfirst and foremost\b/gi, replace: 'first' },
-  { id: 'wordy/make-sure-that', find: /\bmake sure that\b/gi, replace: 'ensure' },
-  { id: 'wordy/in-the-near-future', find: /\bin the near future\b/gi, replace: 'soon' },
-  { id: 'wordy/at-all-times', find: /\bat all times\b/gi, replace: 'always' },
-  { id: 'wordy/until-such-time-as', find: /\buntil such time as\b/gi, replace: 'until' },
-].map((r) => ({ ...r, level: 'light' as const }));
+const WORDY: RuleBody[] = [
+  phrase('wordy/in-order-to', 'in order to|so as to|in an effort to', 'to'),
+  phrase('wordy/because', '(?:due|owing) to the fact that|for the reason that', 'because'),
+  phrase('wordy/although', '(?:despite|in spite of) the fact that', 'although'),
+  phrase('wordy/despite', 'in spite of', 'despite'),
+  phrase('wordy/now', 'at this point in time|at the present time', 'now'),
+  phrase('wordy/if', 'in the event that|in the case that', 'if'),
+  phrase('wordy/for', 'for the purpose of', 'for'),
+  phrase('wordy/regarding', '(?:with|in) regards? to', 'regarding'),
+  phrase('wordy/many', `a (?:large|great) number of${NO_DETERMINER}`, 'many'),
+  phrase('wordy/various', `a (?:wide )?variety of${NO_DETERMINER}`, 'various'),
+  phrase('wordy/most', `the majority of${NO_DETERMINER}`, 'most'),
+  phrase('wordy/before', 'prior to', 'before'),
+  phrase('wordy/after', 'subsequent to', 'after'),
+  phrase('wordy/during', 'during the course of', 'during'),
+  phrase('wordy/except', 'with the exception of', 'except'),
+  phrase('wordy/because-of', 'as a result of', 'because of'),
+  phrase('wordy/so-that', 'in such a way that', 'so that'),
+  phrase('wordy/how', 'the way in which', 'how'),
+  phrase('wordy/why', 'the reason why', 'why'),
+  phrase('wordy/regularly', 'on a regular basis', 'regularly'),
+  phrase('wordy/daily', 'on a daily basis', 'daily'),
+  phrase('wordy/cannot', '(?:is|are) not able to', 'cannot'),
+  phrase('wordy/can', '(?:is|are) able to', 'can'),
+  // "has" only: "should have the ability to" and "does it have the ability to" need more words.
+  phrase('wordy/has-the-ability-to', 'has the (?:ability|capability) to', 'can'),
+  phrase('wordy/must', '(?<=\\byou )are required to', 'must'),
+  phrase('wordy/use', 'make use of', 'use'),
+  phrase('wordy/consider', 'take into (?:account|consideration)', 'consider'),
+  phrase('wordy/every', 'each and every', 'every'),
+  phrase('wordy/first', 'first and foremost', 'first'),
+  phrase('wordy/ensure', 'make sure that', 'ensure'),
+  phrase('wordy/ensure-you', 'make sure you', 'ensure you'),
+  phrase('wordy/soon', 'in the near future', 'soon'),
+  phrase('wordy/always', 'at all times', 'always'),
+  phrase('wordy/until', 'until such time as', 'until'),
+  phrase('wordy/if-possible', '(?<=\\b(?:if|when|whenever|where|wherever) )it is (?=possible)', ''),
+  opener('wordy/also', 'in addition(?=,)', 'also'),
+];
 
 /** Politeness and filler: no instruction is lost, only tone. Order matters. */
-const FILLER: Rule[] = [
-  // Before "please", so "I want you to please write" loses both.
+const FILLER: RuleBody[] = [
+  // Requests first, so "I want you to please write" loses both parts.
+  opener(
+    'polite/i-want-you-to',
+    "I(?: would|'d|’d)?(?: really)? (?:like|want|need) you to(?! (?:not|never|know|understand|think)\\b)",
+  ),
   {
-    id: 'polite/i-want-you-to',
-    find: new RegExp(`\\bI (?:would like|want|need) you to${SP}`, 'gi'),
-    replace: '',
-  },
-  {
-    id: 'polite/i-was-wondering',
-    find: new RegExp(`\\bI was wondering if you could${SP}`, 'gi'),
-    replace: '',
-  },
-  { id: 'polite/please', find: new RegExp(`${NOT_VERB}\\bplease,?${SP}`, 'gi'), replace: '' },
-  {
-    id: 'polite/please-end',
-    find: new RegExp(`,?[ \\t]*${NOT_VERB}\\bplease\\b(?=[ \\t]*(?:[.!?]|$))`, 'gim'),
-    replace: '',
-  },
-  // Only at sentence start: "Kindly review..." is polite, "respond kindly" is an instruction.
-  { id: 'polite/kindly', find: new RegExp(`\\bkindly${SP}`, 'gi'), replace: '', startOnly: true },
-  {
-    id: 'polite/thanks-in-advance',
-    find: /[ \t]*\b(?:thanks|thank you) in advance\b[.!]?/gi,
-    replace: '',
-  },
-  {
-    id: 'filler/it-is-important-to-note',
-    find: new RegExp(`\\bit is (?:important|worth) (?:to note|noting) that${SP}`, 'gi'),
-    replace: '',
-  },
-  {
-    id: 'filler/it-should-be-noted',
-    find: new RegExp(`\\bit should be noted that${SP}`, 'gi'),
-    replace: '',
-  },
-  {
-    id: 'filler/note-that',
-    find: new RegExp(`\\bnote that${SP}`, 'gi'),
-    replace: '',
-    startOnly: true,
-  },
-  { id: 'filler/whether-or-not', find: /\bwhether or not\b/gi, replace: 'whether' },
-].map((r) => ({ ...r, level: 'normal' as const }));
-
-/** Hedges, intensifiers and articles: shorter, more telegraphic text. Review the result. */
-const TELEGRAPHIC: Rule[] = [
-  {
-    id: 'hedge/intensifiers',
+    id: 'polite/i-want-you-to-after-comma',
     find: new RegExp(
-      `\\b(?:${words('very | really | quite | basically | actually | literally | definitely | certainly')})${SP}`,
+      `(?<=, )I (?:would like|want|need) you to(?! (?:not|never|know|understand|think)\\b)${SP}`,
       'gi',
     ),
     replace: '',
   },
+  opener('polite/i-would-like-to-know', "I(?: would|'d|’d)(?: really)? like to know", 'tell me'),
+  opener('polite/i-was-wondering', 'I was wondering if you (?:could|can)'),
+  opener('polite/could-you-please', '(?:can|could|would|will) you (?:please|kindly)'),
   {
-    id: 'hedge/i-think-that',
-    find: new RegExp(`\\bI (?:think|believe) that${SP}`, 'gi'),
+    id: 'polite/could-you',
+    find: new RegExp(`\\b(?:can|could|would) you${SP}(?=(?:${REQUEST_VERBS})\\b)`, 'gi'),
+    replace: '',
+    startOnly: true,
+  },
+  // "please" is only removed where it is clearly polite. Elsewhere it may be a verb.
+  {
+    id: 'polite/please',
+    find: new RegExp(`\\bplease,?${SP}${NO_OBJECT}`, 'gi'),
+    replace: '',
+    startOnly: true,
+  },
+  {
+    id: 'polite/please-mid',
+    find: new RegExp(`(?<=(?:,|, so|\\b(?:also|then|but)) )please${SP}${NO_OBJECT}`, 'gi'),
     replace: '',
   },
-  { id: 'hedge/in-my-opinion', find: new RegExp(`\\bin my opinion,?${SP}`, 'gi'), replace: '' },
-  // Lowercase only, so sentence-initial "The"/"A" and names like "Plan A" are kept.
-  { id: 'article/drop', find: new RegExp(`\\b(?:the|a|an)${SP}`, 'g'), replace: '' },
-].map((r) => ({ ...r, level: 'aggressive' as const }));
+  { id: 'polite/please-end', find: /,[ \t]*please(?=[ \t]*(?:[.!?]|$))/gim, replace: '' },
+  // Only at the start: "Kindly review..." is polite, "respond kindly" is an instruction.
+  opener('polite/kindly', 'kindly'),
+  {
+    id: 'polite/thanks-at-the-end',
+    find: /(?<=[.!?])\s+(?:thanks|thank you)(?: (?:so|very) much)?(?: in advance| for your help)?[.!]*\s*$/gi,
+    replace: '',
+  },
+  opener(
+    'filler/it-is-important-to-note',
+    'it is (?:important|worth) (?:to note|noting|mentioning) that',
+  ),
+  opener('filler/it-should-be-noted', 'it should be noted that'),
+  opener('filler/note-that', '(?:note|be aware|keep in mind|bear in mind) that'),
+  opener('filler/as-mentioned', 'as (?:I )?mentioned (?:above|before|earlier|previously),'),
+  opener('filler/as-you-can-see', 'as you can see,'),
+  opener('filler/sentence-adverb', '(?:basically|essentially|actually|honestly),'),
+  opener('filler/make-sure-to', '(?:make|be) sure to(?! not\\b)'),
+  opener('filler/you-should-always', 'you (?:should|must)(?= (?:always|never)\\b)'),
+  {
+    id: 'filler/whether-or-not',
+    find: /(?<=\b(?:know|tell me|check|decide|determine|see|verify|confirm|indicate|ask) )whether or not\b/gi,
+    replace: 'whether',
+  },
+];
 
-/** Applied last, at every level, to tidy the gaps other rules leave behind. */
-export const CLEANUP: Rule[] = [
-  { id: 'space/trailing', find: /[ \t]+$/gm, replace: '' },
-  { id: 'space/collapse', find: /(?<=\S)[ \t]{2,}/g, replace: ' ' },
-  { id: 'space/before-punctuation', find: /(?<=\S)[ \t]+(?=[,.;:!?])/g, replace: '' },
-  { id: 'space/double-comma', find: /,(?=[ \t]*,)/g, replace: '' },
+/** Intensifiers, hedges and articles: shorter, more telegraphic text. Review the result. */
+const TELEGRAPHIC: RuleBody[] = [
+  {
+    id: 'hedge/intensifiers',
+    // "not very good" and "how very odd" are kept.
+    find: new RegExp(
+      `(?<!(?:\\bnot|n't|n’t|\\bhow|\\bso)[ \\t])\\b(?:very|really|basically|actually|definitely|certainly)${SP}(?=\\p{L})`,
+      'giu',
+    ),
+    replace: '',
+  },
+  // Keeps the doubt: "I think that the key expired" must not become a fact.
+  opener('hedge/i-think-that', 'I (?:think|believe) that', 'maybe'),
+  opener('hedge/in-my-opinion', 'in my opinion,?'),
+  {
+    id: 'article/drop',
+    // Lowercase only, so names like "Plan A" are kept. "a few" is not "few"; "let a be" is a name.
+    find: new RegExp(
+      `(?<!\\b(?:let|set|option|plan|class|type|grade|group|variant|variable|column)[ \\t])\\b(?:the|a|an)${SP}(?!(?:few|little|lot|bit|couple|be|is|and|or|equals|more|less)\\b)(?=[\\p{L}\\uE000])`,
+      'gu',
+    ),
+    replace: '',
+  },
+];
+
+/**
+ * Applied last, at every level. Cautious on purpose: spaces and commas can be data, so tabs, empty
+ * cells, leading indentation and ".gitignore" are left alone.
+ */
+const TIDY: RuleBody[] = [
+  { id: 'space/trailing', find: /(?<=\S) +$/gm, replace: '' },
+  { id: 'space/collapse', find: /(?<=\S) {2,}(?=\S)/g, replace: ' ' },
+  { id: 'space/before-comma', find: /(?<=\S) +(?=,(?:\s|$))/g, replace: '' },
   { id: 'space/blank-lines', find: /\n{3,}/g, replace: '\n\n' },
-].map((r) => ({ ...r, level: 'light' as const }));
+];
 
-export const RULES: Rule[] = [...WORDY, ...FILLER, ...TELEGRAPHIC];
+const at = (level: Level, rules: RuleBody[]): Rule[] => rules.map((r) => ({ ...r, level }));
+
+export const RULES: Rule[] = [
+  ...at('light', WORDY),
+  ...at('normal', FILLER),
+  ...at('aggressive', TELEGRAPHIC),
+];
+export const CLEANUP: Rule[] = at('light', TIDY);

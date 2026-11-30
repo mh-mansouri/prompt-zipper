@@ -14,7 +14,7 @@ const identity: Compressor = {
 const breaksMarkers: Compressor = {
   id: 'breaker',
   name: 'Breaker',
-  compress: async (input) => ({ output: input.replace(/[-]/g, ''), changes: [] }),
+  compress: async (input) => ({ output: input.replace(/[\uE000-\uF8FF]/g, ''), changes: [] }),
 };
 
 describe('zip', () => {
@@ -47,5 +47,9 @@ describe('countTokens', () => {
   it('counts tokens', () => {
     expect(countTokens('')).toBe(0);
     expect(countTokens('hello world')).toBeGreaterThan(0);
+  });
+
+  it('does not throw on special tokens', () => {
+    expect(countTokens('<|endoftext|>')).toBeGreaterThan(0);
   });
 });

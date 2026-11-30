@@ -1,0 +1,1 @@
+Can you explain how public key cryptography works? I'm a first-year student, so please keep it simple and use an everyday analogy. I would also like to know why it is slower than symmetric encryption.

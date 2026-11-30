@@ -1,0 +1,1 @@
+Write unit tests for `parsePrice(text)` in Vitest. Cover: normal input, empty string, negative numbers, and a wide variety of currency symbols. Don't mock anything. Don't test private helpers.

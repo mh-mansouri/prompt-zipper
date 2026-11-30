@@ -1,6 +1,7 @@
 /**
  * Benchmark: runs every method at every level on bench/prompts/*.txt and prints token savings.
- * Exits with code 1 if any result damaged a protected span.
+ * Exits with code 1 if any result damaged a protected span, or lost a phrase listed for that prompt in
+ * bench/keep.json.
  *
  * Usage:
  *   npm run bench                    savings table
@@ -12,7 +13,7 @@ import { LEVELS, zip, type Level } from '../src/core';
 import { METHODS } from '../src/methods';
 
 const PROMPTS_DIR = join(import.meta.dirname, 'prompts');
-const TARGET_MEDIAN = 15; // Alpha goal for the Normal level, in percent.
+const TARGET_MEDIAN = 15; // Beta goal for the Normal level, in percent.
 const SHOW = process.argv.find((a) => a.startsWith('--show='))?.slice('--show='.length) as
   Level | undefined;
 
@@ -35,7 +36,15 @@ const prompts = files.map((f) => ({
   text: readFileSync(join(PROMPTS_DIR, f), 'utf8').replace(/\r\n/g, '\n'),
 }));
 
-let broken = 0;
+const keep = JSON.parse(readFileSync(join(import.meta.dirname, 'keep.json'), 'utf8')) as Record<
+  string,
+  string[]
+>;
+
+const problems: string[] = [];
+for (const p of prompts) {
+  if (!keep[p.name]?.length) problems.push(`${p.name}: no phrases listed in bench/keep.json`);
+}
 
 for (const method of METHODS) {
   console.log(`\nMethod: ${method.name} (${prompts.length} prompts, tokens are approx.)\n`);
@@ -47,9 +56,13 @@ for (const method of METHODS) {
     for (const level of LEVELS) {
       const r = await zip(p.text, method, { level });
       if (!r.intact) {
-        broken++;
+        problems.push(`${p.name} (${level}): damaged protected text`);
         row[level] = 'BROKEN';
         continue;
+      }
+      for (const phrase of keep[p.name] ?? []) {
+        if (!r.output.toLowerCase().includes(phrase.toLowerCase()))
+          problems.push(`${p.name} (${level}): lost "${phrase}"`);
       }
       if (level === SHOW) console.log(`---- ${p.name} (${level}) ----\n${r.output}\n`);
       const s = pct(r.tokensBefore, r.tokensAfter);
@@ -69,10 +82,10 @@ for (const method of METHODS) {
 
   const normal = median(savings.normal);
   const status = normal >= TARGET_MEDIAN ? 'met' : 'not met yet';
-  console.log(`Alpha target (Normal median >= ${TARGET_MEDIAN}%): ${status}`);
+  console.log(`Beta target (Normal median >= ${TARGET_MEDIAN}%): ${status}`);
 }
 
-if (broken > 0) {
-  console.error(`\n${broken} result(s) damaged protected text. This is a bug.`);
+if (problems.length > 0) {
+  console.error(`\n${problems.length} problem(s):\n- ${problems.join('\n- ')}`);
   process.exit(1);
 }

@@ -1,0 +1,218 @@
+{
+  "01-coding-request": [
+    "\"price\" column",
+    "not working",
+    "explain",
+    "bug first",
+    "fixed version",
+    "header row",
+    "empty line",
+    "last line",
+    "not really sure"
+  ],
+  "02-system-prompt": [
+    "customer support",
+    "online bookstore",
+    "polite",
+    "friendly",
+    "by name",
+    "order number",
+    "before",
+    "https://example.com/refunds",
+    "delivery dates",
+    "shipping data",
+    "9:00 to 17:00",
+    "instead of guessing"
+  ],
+  "03-rules-file": [
+    "TypeScript",
+    "strict mode",
+    "short comment",
+    "small functions",
+    "Do not use `any` unless",
+    "`npm test` before",
+    "`tests/helpers.ts`",
+    "\"Add login form\"",
+    "one change",
+    "`.env`",
+    "never be committed"
+  ],
+  "04-writing-request": [
+    "Tuesday to Thursday at 10:30",
+    "several people",
+    "friendly but professional",
+    "agenda",
+    "soon",
+    "last quarter's results before",
+    "100 words"
+  ],
+  "05-data-analysis": [
+    "12,000 rows",
+    "region",
+    "highest total revenue",
+    "most units",
+    "seasonal pattern",
+    "monthly totals",
+    "\"units\" column",
+    "just skip",
+    "how many rows",
+    "short table"
+  ],
+  "06-debug-stacktrace": ["only happens when", "no orders", "without changing"],
+  "07-terse-sql": [
+    "top 5",
+    "last 30 days",
+    "orders(id, customer_id, total, created_at)",
+    "Exclude refunded"
+  ],
+  "08-explain-concept": [
+    "public key",
+    "first-year student",
+    "simple",
+    "everyday analogy",
+    "slower than symmetric"
+  ],
+  "09-translate": [
+    "\"We would like to inform you that your request has been received.\"",
+    "Spanish",
+    "formal tone",
+    "two options",
+    "difference"
+  ],
+  "10-role-tutor": [
+    "patient math tutor",
+    "12 year old",
+    "one question at",
+    "hint instead of",
+    "never give me",
+    "at least twice",
+    "fractions"
+  ],
+  "11-code-review": ["Do not rewrite it completely", "just point out", "special characters"],
+  "12-api-rules": [
+    "must return JSON",
+    "`/users`",
+    "400",
+    "error message",
+    "Never expose",
+    "every list endpoint",
+    "ISO 8601"
+  ],
+  "13-meeting-notes": [
+    "five bullet points",
+    "owners",
+    "deadlines",
+    "undecided",
+    "by Friday",
+    "waiting for legal",
+    "may move",
+    "nobody has decided",
+    "FAQ before launch"
+  ],
+  "14-recipe": [
+    "vegetarian",
+    "4 people",
+    "less than 30 minutes",
+    "a little cheese",
+    "No nuts",
+    "ingredients first"
+  ],
+  "15-agent-prompt": [
+    "every ticket",
+    "must decide",
+    "{\"urgent\": true, \"reason\": \"...\"}",
+    "cannot log in",
+    "data was lost",
+    "payment failed",
+    "not sure",
+    "Do not add any text"
+  ],
+  "16-cover-letter": [
+    "junior data analyst",
+    "confident but not arrogant",
+    "no longer than 250 words",
+    "volunteer work",
+    "community projects",
+    "Feel free to change"
+  ],
+  "17-regex": ["2024-01-31 but not 2024-13-01", "JavaScript", "Explain each part"],
+  "18-product-description": [
+    "hike regularly",
+    "24 hours",
+    "300 g",
+    "Avoid exclamation marks",
+    "80 words"
+  ],
+  "19-refactor": [
+    "easier to test",
+    "exactly",
+    "same",
+    "other teams depend",
+    "Python 3.11",
+    "pytest",
+    "not obvious",
+    "short comment"
+  ],
+  "20-travel": [
+    "Portugal",
+    "May",
+    "seventies",
+    "7 day",
+    "prefer not to walk",
+    "don't want to drive",
+    "gardens",
+    "approximate prices",
+    "if possible"
+  ],
+  "21-csv-task": ["2,beta,\n3,,15", "missing values", "Do not fill in"],
+  "22-style-guide": [
+    "short sentences",
+    "active voice, except legal notices",
+    "Do not use jargon unless",
+    "lways include",
+    "every link"
+  ],
+  "23-unit-tests": [
+    "`parsePrice(text)`",
+    "Vitest",
+    "negative numbers",
+    "various currency symbols",
+    "Don't mock",
+    "Don't test private"
+  ],
+  "24-comparison": [
+    "PostgreSQL",
+    "MongoDB",
+    "not completely sure",
+    "because of",
+    "transactions, schema changes",
+    "hosting cost",
+    "recommendation"
+  ],
+  "25-chat-history": ["second chart is still empty", "loads", "may be", "delay", "do not change"],
+  "26-legal-summary": [
+    "\"The tenant shall be responsible for the repair of any damage caused by the tenant, with the exception of fair wear and tear.\"",
+    "Do not give legal advice",
+    "ambiguous"
+  ],
+  "27-shell": [".log files", "larger than 100 MB", "except ./archive", "should not delete"],
+  "28-brainstorm": [
+    "10 name ideas",
+    "urban gardening",
+    "two or three words",
+    "avoid puns",
+    "easy to pronounce",
+    "one sentence"
+  ],
+  "29-image-prompt": ["rainy day", "sleeping cat", "no people", "no text"],
+  "30-long-system": [
+    "book, change or cancel",
+    "emergency number immediately",
+    "do not continue",
+    "cannot give medical advice",
+    "do not try to diagnose",
+    "before booking",
+    "next three free slots",
+    "billing office"
+  ]
+}

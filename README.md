@@ -11,8 +11,10 @@ Prompts and rule files often carry extra words that cost tokens without adding m
 ## How it works
 
 1. Paste or select a prompt, or click **Zip** next to a chat box.
-2. Prompt Zipper shortens it and keeps code, URLs, numbers and quotes unchanged.
+2. Prompt Zipper shortens it and keeps code, data rows, URLs, numbers and quotes unchanged.
 3. You see the token savings and what changed, and you choose whether to keep it.
+
+The rules are written for English prompts. Text you paste in without quotes or a code block is treated as part of the prompt, so review the result before you send it.
 
 Compression runs locally in your browser by default. Token counts are local too: the tokenizer (about 1 MB) is bundled with the extension, so counting needs no network access. Counts are approximate, because Claude's tokenizer is not public.
 
@@ -28,7 +30,7 @@ Details: [docs/PLAN.md](docs/PLAN.md)
 
 ## Try the alpha
 
-You need [Node.js](https://nodejs.org/) 20 or newer.
+You need [Node.js](https://nodejs.org/) 22.13 or newer.
 
 ```sh
 npm install

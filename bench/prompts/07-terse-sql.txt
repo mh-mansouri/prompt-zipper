@@ -1,0 +1,1 @@
+Postgres: get the top 5 customers by total spend in the last 30 days. Tables: customers(id, name), orders(id, customer_id, total, created_at). Exclude refunded orders.

@@ -1,0 +1,9 @@
+Please review this function for bugs and readability. Do not rewrite it completely, just point out the problems.
+
+```ts
+export function slug(s: string) {
+  return s.toLowerCase().replace(/ /g, '-');
+}
+```
+
+I'm especially worried about the way in which it handles special characters.

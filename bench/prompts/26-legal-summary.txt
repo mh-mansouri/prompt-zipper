@@ -1,0 +1,3 @@
+Explain the following clause in plain English. Do not give legal advice, and tell me if anything is ambiguous.
+
+"The tenant shall be responsible for the repair of any damage caused by the tenant, with the exception of fair wear and tear."
