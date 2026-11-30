@@ -94,7 +94,7 @@ A method only does the compressing. The pipeline (`zip()` in `src/core/pipeline.
 2. Runs the method.
 3. Restores the spans. If any span was removed, duplicated or altered, it returns the original text unchanged and sets `intact: false`.
 4. Counts tokens before and after.
-5. Builds a word-level diff (`src/core/diff.ts`). Each change can be undone on its own, and a protected span is never split.
+5. Builds a word-level diff (`src/core/diff.ts`). Each change can be undone on its own, and a protected span is never split. A change that would mean something else when half undone, such as merged rules, is marked `atomic` and undone as a whole.
 
 See [`src/core/types.ts`](../src/core/types.ts) for the full types.
 
@@ -103,7 +103,7 @@ See [`src/core/types.ts`](../src/core/types.ts) for the full types.
 | #   | Method                       | How it works                                                                                                                                     | Runs          | Phase    |
 | --- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------- | -------- |
 | 1   | **Rules**                    | Deterministic find-and-replace: filler phrases, politeness, wordy phrases ("in order to" → "to"), extra whitespace and blank lines               | Locally       | Alpha    |
-| 2   | **Structure**                | Rewrites long paragraphs of instructions as short bullet lists, and merges duplicate instructions                                                | Locally       | Beta     |
+| 2   | **Structure**                | Merges neighboring rules that share an opening ("Do not a. Do not b." → "Do not: a; b.") and removes a rule repeated in the same list            | Locally       | Beta     |
 | 3   | **LLM rewrite** (opt-in)     | Asks an LLM to compress the prompt, using **your own** API key. The text goes straight from your browser to the provider you choose, never to us | Your provider | v0       |
 | 4   | **Token pruning** (research) | A small model running in the browser drops low-information tokens (similar to LLMLingua)                                                         | Locally       | After v0 |
 
@@ -144,7 +144,7 @@ See [`src/core/types.ts`](../src/core/types.ts) for the full types.
 - [x] Measure savings on the benchmark: 8.2% median at Normal (Light 3.9%, Aggressive 13.9%)
 - [x] Extension icon
 - [x] Loads in Chrome with "Load unpacked"
-- [ ] Zip and copy a prompt in the installed extension
+- [x] Zip and copy a prompt in the installed extension
 
 **Done when:** protected spans stay 100% intact, every phrase in `bench/keep.json` survives, all tests pass, and the extension works when loaded in Chrome.
 
@@ -157,11 +157,11 @@ The original alpha target, a 15% median saving at Normal, moved to beta. Short, 
 - [ ] In-page "Zip" button on ChatGPT, Claude.ai and Gemini
 - [ ] Right-click menu: "Zip selected text"
 - [x] Diff view in the popup that highlights removed and changed words. Click a change to undo it
-- [ ] Method 2: **Structure**
+- [x] Method 2: **Structure**. Turning paragraphs into bullets was dropped: it made 20 of 21 benchmark paragraphs longer
 - [ ] Comparison view: run several methods and pick a result
-- [ ] Chaining: run methods in sequence
+- [x] Chaining: run methods in sequence (the popup uses Rules, then Structure)
 - [ ] Options page: default method, strength level, sites the button appears on
-- [ ] Reach a 15% median saving at Normal on the benchmark, with Rules and Structure together
+- [ ] Reach a 15% median saving at Normal on the benchmark, with Rules and Structure together. Now 8.9% (8.2% with Rules alone); Structure mostly helps rule files
 - [ ] GitHub issue templates for bugs, new rules and meaning-loss reports
 
 **Done when:** it works reliably on all three sites, the median saving at Normal is at least 15%, the issues testers report are triaged, and no confirmed meaning-loss bugs remain open.

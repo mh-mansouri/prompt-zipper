@@ -17,7 +17,7 @@
     "friendly",
     "by name",
     "order number",
-    "before",
+    ["prior to", "before"],
     "https://example.com/refunds",
     "delivery dates",
     "shipping data",
@@ -30,7 +30,7 @@
     "short comment",
     "small functions",
     "Do not use `any` unless",
-    "`npm test` before",
+    ["`npm test` prior to", "`npm test` before"],
     "`tests/helpers.ts`",
     "\"Add login form\"",
     "one change",
@@ -42,8 +42,8 @@
     "several people",
     "friendly but professional",
     "agenda",
-    "soon",
-    "last quarter's results before",
+    ["in the near future", "soon"],
+    ["last quarter's results prior to", "last quarter's results before"],
     "100 words"
   ],
   "05-data-analysis": [
@@ -107,7 +107,7 @@
     "waiting for legal",
     "may move",
     "nobody has decided",
-    "FAQ before launch"
+    ["FAQ prior to launch", "FAQ before launch"]
   ],
   "14-recipe": [
     "vegetarian",
@@ -121,7 +121,7 @@
     "every ticket",
     "must decide",
     "{\"urgent\": true, \"reason\": \"...\"}",
-    "cannot log in",
+    ["is not able to log in", "cannot log in"],
     "data was lost",
     "payment failed",
     "not sure",
@@ -137,7 +137,7 @@
   ],
   "17-regex": ["2024-01-31 but not 2024-13-01", "JavaScript", "Explain each part"],
   "18-product-description": [
-    "hike regularly",
+    ["hike on a regular basis", "hike regularly"],
     "24 hours",
     "300 g",
     "Avoid exclamation marks",
@@ -162,12 +162,12 @@
     "don't want to drive",
     "gardens",
     "approximate prices",
-    "if possible"
+    ["if it is possible", "if possible"]
   ],
   "21-csv-task": ["2,beta,\n3,,15", "missing values", "Do not fill in"],
   "22-style-guide": [
     "short sentences",
-    "active voice, except legal notices",
+    ["active voice, with the exception of legal notices", "active voice, except legal notices"],
     "Do not use jargon unless",
     "lways include",
     "every link"
@@ -176,15 +176,15 @@
     "`parsePrice(text)`",
     "Vitest",
     "negative numbers",
-    "various currency symbols",
-    "Don't mock",
-    "Don't test private"
+    ["a wide variety of currency symbols", "various currency symbols"],
+    ["Don't mock", "Don't: mock anything"],
+    ["Don't test private", "Don't: mock anything; test private helpers"]
   ],
   "24-comparison": [
     "PostgreSQL",
     "MongoDB",
     "not completely sure",
-    "because of",
+    ["as a result of", "because of"],
     "transactions, schema changes",
     "hosting cost",
     "recommendation"
@@ -195,7 +195,12 @@
     "Do not give legal advice",
     "ambiguous"
   ],
-  "27-shell": [".log files", "larger than 100 MB", "except ./archive", "should not delete"],
+  "27-shell": [
+    ".log files",
+    "larger than 100 MB",
+    ["with the exception of ./archive", "except ./archive"],
+    "should not delete"
+  ],
   "28-brainstorm": [
     "10 name ideas",
     "urban gardening",
@@ -209,9 +214,9 @@
     "book, change or cancel",
     "emergency number immediately",
     "do not continue",
-    "cannot give medical advice",
+    ["are not able to give medical advice", "cannot give medical advice"],
     "do not try to diagnose",
-    "before booking",
+    ["prior to booking", "before booking"],
     "next three free slots",
     "billing office"
   ]

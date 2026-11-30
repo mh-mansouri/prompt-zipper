@@ -23,6 +23,8 @@ export function diffTexts(
   before: string,
   after: string,
   spans: readonly ProtectedSpan[] = [],
+  /** Pieces of `after` that must be undone as a whole. */
+  atomic: readonly string[] = [],
 ): Diff {
   const a = before.match(TOKEN) ?? [];
   const b = after.match(TOKEN) ?? [];
@@ -50,7 +52,7 @@ export function diffTexts(
   }
   addChange(hunks, midA.slice(i).join(''), midB.slice(j).join(''));
   addSame(hunks, a.slice(endA).join(''));
-  return { hunks: joinAcrossSpaces(hunks), spans };
+  return { hunks: joinAtomic(joinAcrossSpaces(hunks), before, after, atomic), spans };
 }
 
 /** Builds the prompt with the given changes (indexes into `hunks`) undone. */
@@ -99,6 +101,57 @@ function joinAcrossSpaces(hunks: Hunk[]): Hunk[] {
     }
   }
   return out;
+}
+
+/** Joins all hunks that touch an atomic piece, so it has a single undo. */
+function joinAtomic(
+  hunks: Hunk[],
+  before: string,
+  after: string,
+  atomic: readonly string[],
+): Hunk[] {
+  const ranges: [number, number][] = [];
+  for (const piece of new Set(atomic)) {
+    if (piece === '') continue;
+    let at = after.indexOf(piece);
+    // Not found: a later step changed it. One undo for everything is the safe answer.
+    if (at === -1) return [{ kind: 'change', before, after }];
+    for (; at !== -1; at = after.indexOf(piece, at + 1)) ranges.push([at, at + piece.length]);
+  }
+
+  let current = hunks;
+  for (const [start, end] of ranges) {
+    const out: Hunk[] = [];
+    let group: { kind: 'change'; before: string; after: string } | undefined;
+    let pos = 0;
+    for (const h of current) {
+      const text = h.kind === 'same' ? h.text : h.after;
+      const from = pos;
+      pos += text.length;
+      const outside =
+        pos < start || from > end || (h.kind === 'same' && (pos <= start || from >= end));
+      if (outside) {
+        out.push(h);
+        continue;
+      }
+      // Only the part of unchanged text that lies inside the piece joins the group.
+      const cutStart = h.kind === 'same' ? Math.max(start - from, 0) : 0;
+      const cutEnd = h.kind === 'same' ? Math.min(end - from, text.length) : text.length;
+      if (cutStart > 0) out.push({ kind: 'same', text: text.slice(0, cutStart) });
+      if (!group) {
+        group = { kind: 'change', before: '', after: '' };
+        out.push(group);
+      }
+      const inside = text.slice(cutStart, cutEnd);
+      group.before += h.kind === 'same' ? inside : h.before;
+      group.after += inside;
+      if (cutEnd < text.length) out.push({ kind: 'same', text: text.slice(cutEnd) });
+    }
+    current = out;
+  }
+  return current.map((h) =>
+    h.kind === 'change' && h.before === h.after ? { kind: 'same', text: h.after } : h,
+  );
 }
 
 /** Myers' O(ND) diff: index pairs of the tokens that both lists share, in order. */

@@ -16,7 +16,7 @@ For each prompt and each level, the script prints the token savings. It fails if
 2. Use a realistic prompt: a coding request, a system prompt, a rule file, a writing request and so on.
 3. **Remove all personal data first**: names, emails, company names, keys and private URLs. Use `example.com` for links.
 
-4. List the phrases that must survive in `keep.json`: the task, limits, negations and facts.
+4. List the phrases that must survive in `keep.json`: the task, limits, negations and facts. Copy them from the prompt. If a method may reword a phrase, use a list: the prompt's own wording first, then the accepted ones.
 
 Write prompts the way people really write them. Do not add filler to raise the score.
 

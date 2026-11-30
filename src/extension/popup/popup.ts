@@ -7,7 +7,7 @@ import {
   type CompressResult,
   type Level,
 } from '../../core';
-import { rulesCompressor } from '../../methods/rules';
+import { rulesAndStructure } from '../../methods';
 
 const LEVEL_KEY = 'prompt-zipper:level';
 
@@ -161,7 +161,7 @@ showResult.addEventListener('click', () => showView('result'));
 async function run(): Promise<void> {
   const text = input.value;
   if (!text.trim()) return;
-  current = await zip(text, rulesCompressor, { level: level.value as Level });
+  current = await zip(text, rulesAndStructure, { level: level.value as Level });
   undone = new Set();
   warn(
     current.intact

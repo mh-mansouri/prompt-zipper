@@ -15,6 +15,11 @@ export interface Change {
   source: string;
   before: string;
   after: string;
+  /**
+   * Must be undone as a whole. Set it when half of the change would mean something else, such as
+   * merged rules. `after` must then appear as it is in the method's output.
+   */
+  atomic?: boolean;
 }
 
 /** What a method returns. Methods only ever see text with protected spans masked. */

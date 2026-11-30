@@ -40,7 +40,12 @@ export async function zip(
       before: unmask(c.before, spans),
       after: unmask(c.after, spans),
     })),
-    diff: diffTexts(masked, result.output, spans),
+    diff: diffTexts(
+      masked,
+      result.output,
+      spans,
+      result.changes.filter((c) => c.atomic).map((c) => c.after),
+    ),
     intact: true,
   };
 }
