@@ -2,7 +2,7 @@
 
 A Chrome extension that shortens your prompts without losing their meaning, so they use fewer tokens.
 
-> **Status:** Alpha in progress. See the full [plan](docs/PLAN.md).
+> **Status:** Beta in progress. See the full [plan](docs/PLAN.md).
 
 ## Why
 
@@ -12,7 +12,7 @@ Prompts and rule files often carry extra words that cost tokens without adding m
 
 1. Paste or select a prompt, or click **Zip** next to a chat box.
 2. Prompt Zipper shortens it and keeps code, data rows, URLs, numbers and quotes unchanged.
-3. You see the token savings and what changed, and you choose whether to keep it.
+3. You see the token savings and what changed, and you choose what to keep. Click any change to undo it.
 
 The rules are written for English prompts. Text you paste in without quotes or a code block is treated as part of the prompt, so review the result before you send it.
 
@@ -28,7 +28,7 @@ Compression runs locally in your browser by default. Token counts are local too:
 
 Details: [docs/PLAN.md](docs/PLAN.md)
 
-## Try the alpha
+## Try it
 
 You need [Node.js](https://nodejs.org/) 22.13 or newer.
 

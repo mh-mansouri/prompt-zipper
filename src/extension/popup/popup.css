@@ -8,6 +8,10 @@
   --accent-fg: #ffffff;
   --warn-bg: #fff4e5;
   --warn-fg: #8a4b00;
+  --del-bg: #fde7e7;
+  --del-fg: #9b1c1c;
+  --ins-bg: #dff5e3;
+  --ins-fg: #14532d;
   font-family:
     system-ui,
     -apple-system,
@@ -25,6 +29,10 @@
     --accent: #5b8cff;
     --warn-bg: #3a2a12;
     --warn-fg: #ffcf8a;
+    --del-bg: #4a1d1f;
+    --del-fg: #ffb4b4;
+    --ins-bg: #173a22;
+    --ins-fg: #b6f0c3;
   }
 }
 
@@ -124,6 +132,66 @@ kbd {
   border-radius: 8px;
   background: var(--warn-bg);
   color: var(--warn-fg);
+}
+
+.toolbar {
+  display: flex;
+  gap: 6px;
+}
+
+.toolbar .end {
+  margin-left: auto;
+}
+
+button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+#diff {
+  /* Chrome cuts popups off at 600px. */
+  max-height: 160px;
+  min-height: 80px;
+  overflow: auto;
+  padding: 8px;
+  font:
+    13px/1.6 ui-monospace,
+    'Cascadia Mono',
+    Consolas,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.change {
+  cursor: pointer;
+  border-radius: 3px;
+}
+
+.change:hover,
+.change:focus-visible {
+  outline: 2px solid var(--accent);
+}
+
+.change del {
+  background: var(--del-bg);
+  color: var(--del-fg);
+}
+
+.change ins {
+  background: var(--ins-bg);
+  color: var(--ins-fg);
+  text-decoration: none;
+}
+
+.change.undone {
+  border-bottom: 2px dotted var(--muted);
 }
 
 footer {

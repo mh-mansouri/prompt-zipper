@@ -1,3 +1,5 @@
+import type { Diff } from './diff';
+
 /** How hard a method should compress. Each level includes everything in the levels below it. */
 export type Level = 'light' | 'normal' | 'aggressive';
 
@@ -37,6 +39,8 @@ export interface CompressResult {
   tokensBefore: number;
   tokensAfter: number;
   changes: Change[];
+  /** Word-level diff. Any change in it can be undone with applyDiff(). */
+  diff: Diff;
   /**
    * False when the method damaged a protected span. The pipeline then returns the original
    * text unchanged, so the user never gets a broken prompt.

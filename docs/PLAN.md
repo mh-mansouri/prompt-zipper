@@ -94,6 +94,7 @@ A method only does the compressing. The pipeline (`zip()` in `src/core/pipeline.
 2. Runs the method.
 3. Restores the spans. If any span was removed, duplicated or altered, it returns the original text unchanged and sets `intact: false`.
 4. Counts tokens before and after.
+5. Builds a word-level diff (`src/core/diff.ts`). Each change can be undone on its own, and a protected span is never split.
 
 See [`src/core/types.ts`](../src/core/types.ts) for the full types.
 
@@ -142,8 +143,8 @@ See [`src/core/types.ts`](../src/core/types.ts) for the full types.
 - [x] Unit tests for every rule and for protected spans
 - [x] Measure savings on the benchmark: 8.2% median at Normal (Light 3.9%, Aggressive 13.9%)
 - [x] Extension icon
-
-- [ ] Try the built extension in Chrome with "Load unpacked"
+- [x] Loads in Chrome with "Load unpacked"
+- [ ] Zip and copy a prompt in the installed extension
 
 **Done when:** protected spans stay 100% intact, every phrase in `bench/keep.json` survives, all tests pass, and the extension works when loaded in Chrome.
 
@@ -155,7 +156,7 @@ The original alpha target, a 15% median saving at Normal, moved to beta. Short, 
 
 - [ ] In-page "Zip" button on ChatGPT, Claude.ai and Gemini
 - [ ] Right-click menu: "Zip selected text"
-- [ ] Diff view that highlights removed and changed words, with accept and undo
+- [x] Diff view in the popup that highlights removed and changed words. Click a change to undo it
 - [ ] Method 2: **Structure**
 - [ ] Comparison view: run several methods and pick a result
 - [ ] Chaining: run methods in sequence

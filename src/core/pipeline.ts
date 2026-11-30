@@ -1,10 +1,12 @@
+import { diffTexts } from './diff';
 import { protect, restore, unmask } from './protect';
 import { countTokens } from './tokens';
 import type { CompressOptions, CompressResult, Compressor } from './types';
 
 /**
- * Runs one method on a prompt: masks protected spans, compresses, restores the spans and counts
- * tokens. If the method damaged a protected span, the original text is returned unchanged.
+ * Runs one method on a prompt: masks protected spans, compresses, restores the spans, counts tokens
+ * and builds the diff. If the method damaged a protected span, the original text is returned
+ * unchanged.
  */
 export async function zip(
   input: string,
@@ -23,6 +25,7 @@ export async function zip(
       tokensBefore,
       tokensAfter: tokensBefore,
       changes: [],
+      diff: diffTexts(masked, masked, spans),
       intact: false,
     };
   }
@@ -37,6 +40,7 @@ export async function zip(
       before: unmask(c.before, spans),
       after: unmask(c.after, spans),
     })),
+    diff: diffTexts(masked, result.output, spans),
     intact: true,
   };
 }
