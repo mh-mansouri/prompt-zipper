@@ -92,6 +92,9 @@ const EXAMPLES: Example[] = [
   // Cleanup
   ['space/trailing', 'Line one.   \nLine two.', 'Line one.\nLine two.'],
   ['space/collapse', 'One.  Two.', 'One. Two.'],
+  // First too, so phrases still match.
+  ['polite/i-want-you-to', 'I  would like you to please write it.', 'Write it.'],
+  ['wordy/in-order-to', 'Run it in  order to test.', 'Run it to test.'],
   ['space/before-comma', 'Hello , world', 'Hello, world'],
   ['space/blank-lines', 'A\n\n\n\nB', 'A\n\nB'],
 ];

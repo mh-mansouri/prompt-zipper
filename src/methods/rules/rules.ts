@@ -179,9 +179,11 @@ const TELEGRAPHIC: RuleBody[] = [
  * Applied last, at every level. Cautious on purpose: spaces and commas can be data, so tabs, empty
  * cells, leading indentation and ".gitignore" are left alone.
  */
+const COLLAPSE: RuleBody = { id: 'space/collapse', find: /(?<=\S) {2,}(?=\S)/g, replace: ' ' };
+
 const TIDY: RuleBody[] = [
   { id: 'space/trailing', find: /(?<=\S) +$/gm, replace: '' },
-  { id: 'space/collapse', find: /(?<=\S) {2,}(?=\S)/g, replace: ' ' },
+  COLLAPSE,
   { id: 'space/before-comma', find: /(?<=\S) +(?=,(?:\s|$))/g, replace: '' },
   { id: 'space/blank-lines', find: /\n{3,}/g, replace: '\n\n' },
 ];
@@ -194,3 +196,5 @@ export const RULES: Rule[] = [
   ...at('aggressive', TELEGRAPHIC),
 ];
 export const CLEANUP: Rule[] = at('light', TIDY);
+/** Applied first, at every level, so phrases match with extra spaces too ("I  would like you to"). */
+export const PREPARE: Rule[] = at('light', [COLLAPSE]);

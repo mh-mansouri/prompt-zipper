@@ -1,5 +1,5 @@
 import type { Change, Compressor, Level } from '../../core/types';
-import { CLEANUP, RULES, type Rule } from './rules';
+import { CLEANUP, PREPARE, RULES, type Rule } from './rules';
 
 const RANK: Record<Level, number> = { light: 0, normal: 1, aggressive: 2 };
 
@@ -67,7 +67,7 @@ export const rulesCompressor: Compressor = {
     const active = RULES.filter((r) => RANK[r.level] <= RANK[level]);
     const changes: Change[] = [];
     let text = input;
-    for (const rule of [...active, ...CLEANUP]) {
+    for (const rule of [...PREPARE, ...active, ...CLEANUP]) {
       text = applyRule(text, rule, changes);
     }
     // Drop blank lines around the prompt, but keep the first line's indentation.
