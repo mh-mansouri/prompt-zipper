@@ -1,4 +1,5 @@
 import { applyDiff, hunkText, type Diff } from '../../core/diff';
+import { segments } from './segments';
 
 export interface DiffViewOptions {
   /** Called after the user undoes or redoes something. */
@@ -128,11 +129,12 @@ export class DiffView {
       if (isUndone) {
         node.textContent = visible(before);
       } else {
+        const { removed, added, shared } = segments(before, after);
         const del = document.createElement('del');
-        del.textContent = visible(before);
+        del.textContent = visible(removed);
         const ins = document.createElement('ins');
-        ins.textContent = after;
-        node.append(del, ins);
+        ins.textContent = added;
+        node.append(del, ins, shared);
       }
       return node;
     });
@@ -150,11 +152,15 @@ export function tokenSummary(
   after: number,
   counts: { all: number; kept: number },
 ): string {
-  if (counts.all === 0) return `Nothing to shorten at this strength. Tokens (approx.): ${before}`;
-  const saved = before - after;
-  const percent = before ? Math.round((saved / before) * 100) : 0;
-  return (
-    `Tokens (approx.): ${before} → ${after} · saved ${saved} (${percent}%) · ` +
-    `${counts.kept} of ${counts.all} changes kept`
-  );
+  if (counts.all === 0) return `Nothing to shorten at this strength (about ${before} tokens)`;
+  const kept = counts.kept < counts.all ? ` · ${counts.kept} of ${counts.all} changes kept` : '';
+  if (after === before) return `Same length (about ${before} tokens)${kept}`;
+  const percent = before ? Math.round(((before - after) / before) * 100) : 0;
+  const share =
+    after > before
+      ? 'Not shorter'
+      : percent < 1
+        ? 'Less than 1% shorter'
+        : `About ${percent}% shorter`;
+  return `${share} (${before} → ${after} tokens)${kept}`;
 }

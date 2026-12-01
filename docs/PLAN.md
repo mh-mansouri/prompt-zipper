@@ -124,7 +124,7 @@ See [`src/core/types.ts`](../src/core/types.ts) for the full types.
 - Token counting is local. The tokenizer vocabulary (about 1 MB) is bundled with the extension and never downloaded at runtime.
 - Prompts are never stored. Settings stay on the user's device: in alpha, only the strength level, in the popup's `localStorage`. From beta on, settings move to `chrome.storage.local`.
 - Minimal permissions. Now: access to `claude.ai` only, for the in-page button. Later, if needed: `storage`, `activeTab`, `contextMenus` and the other supported chat sites.
-- The in-page button reads the message only when clicked, changes it only on "Use this", and never sends it. Compression runs in the extension's background worker.
+- The in-page button reads the message only when clicked, changes it only on "Use this" (or Enter in the panel), and never sends it. While it changes the message, and for a moment after, it keeps Enter from reaching the site. The shortcut (Alt+Z) is handled by Chrome, so no page is watched for keys. Compression runs in the extension's background worker.
 - LLM rewrite is off by default. When it's on, a clear notice says the prompt will be sent to the chosen provider.
 
 ---

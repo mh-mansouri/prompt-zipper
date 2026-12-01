@@ -172,5 +172,9 @@ export async function editEditor(
     done.push(edit);
     if (readEditor(root).text !== applyEdits(original, done)) return false;
   }
+  // The last edit was the first one in the text. Put the cursor at the end, ready to type on.
+  const last = readEditor(root).runs.at(-1);
+  if (last) getSelection()?.collapse(last.node, last.node.length);
+  await settle();
   return true;
 }

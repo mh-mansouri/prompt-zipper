@@ -1,9 +1,9 @@
 import { LEVELS, type Level } from '../../core/types';
 import { DiffView, tokenSummary } from '../shared/diff-view';
 import diffCss from '../shared/diff.css?inline';
-import type { Replies, Reply, Request, Status, StatusRequest } from '../shared/messages';
+import type { PageRequest, Replies, Reply, Request, Status } from '../shared/messages';
 import css from './content.css?inline';
-import { diffEdits, invertEdits, withoutChanges, type Edit } from './edits';
+import { applyEdits, diffEdits, invertEdits, withoutChanges, type Edit } from './edits';
 import { canApply, editEditor, hasEditableText, readEditor } from './editor';
 import { composerCard, findComposer } from './sites';
 
@@ -56,8 +56,7 @@ function start(): void {
   diffElement.setAttribute('aria-label', 'Changes. Select one to undo it.');
   const use = create('button', { type: 'button', className: 'primary', textContent: 'Use this' });
   const undoAll = create('button', { type: 'button', textContent: 'Undo all' });
-  const restore = create('button', { type: 'button', textContent: 'Restore original' });
-  restore.hidden = true;
+  use.title = 'Press Enter';
 
   const panel = create(
     'div',
@@ -73,24 +72,23 @@ function start(): void {
     stats,
     warning,
     diffElement,
-    create(
-      'div',
-      { className: 'row' },
-      use,
-      restore,
-      create('span', { className: 'end' }),
-      undoAll,
-    ),
+    create('div', { className: 'row' }, use, create('span', { className: 'end' }), undoAll),
   );
   panel.tabIndex = -1;
   panel.setAttribute('role', 'dialog');
   panel.setAttribute('aria-label', 'Prompt Zipper');
 
+  /** Shown next to the Zip button for a while after the message was changed. */
+  const doneText = create('span');
+  const undo = create('button', { type: 'button', textContent: 'Undo' });
+  const done = create('div', { id: 'done', hidden: true }, doneText, undo);
+  done.setAttribute('role', 'status');
+
   // The shadow root keeps the site's styles out of the panel, and the panel's out of the site.
   const host = document.createElement('prompt-zipper');
   host
     .attachShadow({ mode: 'open' })
-    .append(create('style', { textContent: css + diffCss }), launch, panel);
+    .append(create('style', { textContent: css + diffCss }), launch, done, panel);
   document.documentElement.append(host);
 
   // The site must not treat clicks and keys in the panel as its own, such as typing to focus.
@@ -106,11 +104,17 @@ function start(): void {
     host.addEventListener(type, (e) => e.stopPropagation());
   }
 
+  const { hold, release } = createShield(host);
+
   let composer: HTMLElement | undefined;
   let original = '';
   let tokensBefore = 0;
   let edits: Edit[] = [];
-  let applied: Edit[] = [];
+  /** The last change made to the message, so it can be undone for a while. */
+  let last: { composer: HTMLElement; before: string; after: string; back: Edit[] } | undefined;
+  let doneTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Enter was pressed in the panel and not released yet. */
+  let enterDown = false;
   /** Counts requests, so a late reply cannot replace a newer one. */
   let turn = 0;
 
@@ -141,13 +145,11 @@ function start(): void {
     use.hidden = !editing;
     undoAll.hidden = !editing;
     diffElement.hidden = !editing;
-    restore.hidden = editing;
   };
 
   /** Shows only a message: there is nothing to review. */
   const explain = (message: string) => {
     showEditing(false);
-    restore.hidden = true;
     warn(message);
     place();
   };
@@ -155,8 +157,11 @@ function start(): void {
   const run = async () => {
     const mine = ++turn;
     composer = findComposer();
-    panel.hidden = false;
-    panel.focus();
+    hideDone();
+    if (panel.hidden) {
+      panel.hidden = false;
+      panel.focus({ preventScroll: true });
+    }
     showEditing(true);
     view.clear();
     warn('');
@@ -211,34 +216,45 @@ function start(): void {
     view.clear();
     original = '';
     edits = [];
-    applied = [];
+    enterDown = false;
     if (composer?.isConnected) composer.focus();
   };
 
-  launch.addEventListener(
-    'click',
-    guard(() => (panel.hidden ? run() : close())),
-  );
+  const toggle = guard(() => (panel.hidden ? run() : close()));
+  launch.addEventListener('click', toggle);
   level.addEventListener('change', guard(run));
   closeButton.addEventListener('click', close);
   undoAll.addEventListener('click', () => view.toggleAll());
+
   host.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !panel.hidden) close();
+    if (panel.hidden) return;
+    if (e.key === 'Escape') close();
+    if (e.key !== 'Enter') return;
+    // Buttons, the strength list and changes have their own use for Enter.
+    const target = e.composedPath()[0];
+    if (target instanceof Element && target.closest('button, select, .change')) return;
+    e.preventDefault();
+    if (!e.repeat) enterDown = true;
+  });
+  // Apply when Enter is released, so a held key cannot go on into the message box and send it.
+  host.addEventListener('keyup', (e) => {
+    if (e.key !== 'Enter' || !enterDown) return;
+    enterDown = false;
+    if (!use.hidden && !use.disabled) use.click();
   });
 
-  const apply = async (from: string, list: Edit[]): Promise<boolean> => {
-    use.disabled = true;
-    restore.disabled = true;
+  /** Changes the message. Returns a problem to show, or undefined if all went well. */
+  const apply = async (
+    target: HTMLElement,
+    from: string,
+    list: Edit[],
+  ): Promise<string | undefined> => {
+    if (!target.isConnected || readEditor(target).text !== from) return 'changed';
+    hold();
     try {
-      if (!composer?.isConnected || readEditor(composer).text !== from) {
-        warn('The message changed since you clicked Zip. Close this and click Zip again.');
-        return false;
-      }
-      if (await editEditor(composer, from, list)) return true;
-      warn('The message box did not accept every change. Press Ctrl+Z in it to go back.');
-      return false;
+      return (await editEditor(target, from, list)) ? undefined : 'stopped';
     } finally {
-      restore.disabled = false;
+      release();
     }
   };
 
@@ -246,23 +262,63 @@ function start(): void {
     'click',
     guard(async () => {
       const list = keptEdits();
-      const text = view.text;
-      if (text === undefined || list.length === 0) return;
-      if (!(await apply(original, list))) return;
-      applied = list;
-      warn('');
-      showEditing(false);
-      stats.textContent = 'Done. Your message was shortened, not sent.';
-      place();
+      if (!composer || list.length === 0 || use.disabled) return;
+      use.disabled = true;
+      const problem = await apply(composer, original, list);
+      if (problem) {
+        warn(
+          problem === 'changed'
+            ? 'The message changed since you clicked Zip. Close this and click Zip again.'
+            : 'The message box did not accept every change. Press Ctrl+Z in it to go back.',
+        );
+        return;
+      }
+      last = {
+        composer,
+        before: original,
+        after: applyEdits(original, list),
+        back: invertEdits(original, list),
+      };
+      close();
+      showDone('Shortened, not sent', true);
     }),
   );
 
-  restore.addEventListener(
+  const showDone = (message: string, canUndo: boolean) => {
+    doneText.textContent = message;
+    undo.hidden = !canUndo;
+    done.hidden = false;
+    place();
+    scheduleHide(canUndo ? 10_000 : 4_000);
+  };
+
+  const scheduleHide = (delay: number) => {
+    clearTimeout(doneTimer);
+    doneTimer = setTimeout(() => {
+      // Not while someone is about to use it.
+      if (done.matches(':hover, :focus-within')) scheduleHide(2_000);
+      else hideDone();
+    }, delay);
+  };
+
+  /** Also forgets the original message. */
+  function hideDone(): void {
+    clearTimeout(doneTimer);
+    done.hidden = true;
+    last = undefined;
+  }
+
+  undo.addEventListener(
     'click',
     guard(async () => {
-      if (!composer) return;
-      const back = invertEdits(original, applied);
-      if (await apply(readEditor(composer).text, back)) close();
+      if (!last) return;
+      const { composer: target, after, back } = last;
+      last = undefined;
+      clearTimeout(doneTimer);
+      const problem = await apply(target, after, back);
+      if (problem === 'changed') showDone('The message changed. Use Ctrl+Z in it instead.', false);
+      else if (problem) showDone('Could not undo everything. Use Ctrl+Z in the message.', false);
+      else hideDone();
     }),
   );
 
@@ -270,13 +326,17 @@ function start(): void {
   function place(): void {
     const found = findComposer();
     launch.hidden = !found;
-    if (!found) return;
+    if (!found) {
+      hideDone();
+      return;
+    }
     const box = found.getBoundingClientRect();
     const card = composerCard(found);
     const size = launch.getBoundingClientRect();
     const right = Math.max(innerWidth - box.right, 8);
     const top = Math.max(card.top - size.height - 4, 4);
     Object.assign(launch.style, { right: `${right}px`, top: `${top}px` });
+    Object.assign(done.style, { right: `${right + size.width + 6}px`, top: `${top}px` });
     if (panel.hidden) return;
 
     // Above the message box if it fits, else below, else wherever there is more room.
@@ -295,9 +355,11 @@ function start(): void {
     });
   }
 
-  chrome.runtime.onMessage.addListener((request: StatusRequest, sender, sendResponse) => {
-    if (sender.id !== chrome.runtime.id || request.type !== 'status') return;
-    sendResponse({ messageBox: findComposer() !== undefined } satisfies Status);
+  chrome.runtime.onMessage.addListener((request: PageRequest, sender, sendResponse) => {
+    if (sender.id !== chrome.runtime.id) return;
+    const messageBox = findComposer() !== undefined;
+    if (request.type === 'status') sendResponse({ messageBox } satisfies Status);
+    if (request.type === 'toggle' && messageBox) toggle();
   });
 
   addEventListener('resize', place);
@@ -310,6 +372,45 @@ function start(): void {
     place();
   }, 500);
   place();
+}
+
+/**
+ * Keeps keys and clicks away from the site while its message is being changed: Enter would send it
+ * half changed. For a moment afterwards it also stops Enter, in case it was held or pressed twice.
+ * It does nothing at other times.
+ */
+function createShield(host: HTMLElement): { hold(): void; release(): void } {
+  let holding = false;
+  let noEnterUntil = 0;
+  const stop = (e: Event) => {
+    if (e.composedPath().includes(host)) return;
+    const enter = e instanceof KeyboardEvent && e.key === 'Enter';
+    const recent = enter && performance.now() < noEnterUntil;
+    if (!holding && !recent) return;
+    if (recent && e.repeat) noEnterUntil = performance.now() + 1_000;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  };
+  for (const type of [
+    'keydown',
+    'keypress',
+    'pointerdown',
+    'mousedown',
+    'click',
+    'paste',
+    'drop',
+  ]) {
+    addEventListener(type, stop, { capture: true });
+  }
+  return {
+    hold: () => {
+      holding = true;
+    },
+    release: () => {
+      holding = false;
+      noEnterUntil = performance.now() + 1_000;
+    },
+  };
 }
 
 function errorText(error: unknown): string {

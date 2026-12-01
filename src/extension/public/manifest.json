@@ -31,5 +31,14 @@
       "js": ["content.js"],
       "run_at": "document_idle"
     }
-  ]
+  ],
+  "commands": {
+    "zip": {
+      "suggested_key": {
+        "default": "Alt+Z",
+        "mac": "Alt+Shift+Z"
+      },
+      "description": "Shorten the message on the current chat page"
+    }
+  }
 }

@@ -41,6 +41,7 @@
 }
 
 #launch,
+#done,
 #panel {
   position: fixed;
   z-index: 2147483647;
@@ -79,6 +80,21 @@ button:disabled {
 #launch {
   padding: 3px 10px;
   font-size: 12px;
+}
+
+#done {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 4px 2px 10px;
+  font-size: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+#done button {
+  padding: 1px 8px;
 }
 
 #panel {

@@ -8,10 +8,8 @@ export interface Replies {
   count: number;
 }
 
-/** From the popup to the page: is the in-page button working there? */
-export interface StatusRequest {
-  type: 'status';
-}
+/** To the page: from the popup, is the in-page button working? From the shortcut, open or close it. */
+export type PageRequest = { type: 'status' } | { type: 'toggle' };
 
 export interface Status {
   messageBox: boolean;
