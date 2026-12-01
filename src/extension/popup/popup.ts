@@ -2,6 +2,7 @@ import { countTokens, LEVELS, zip, type Level } from '../../core';
 import { rulesAndStructure } from '../../methods';
 import { DiffView, tokenSummary } from '../shared/diff-view';
 import type { PageRequest, Status } from '../shared/messages';
+import { siteFor } from '../shared/sites';
 
 const LEVEL_KEY = 'prompt-zipper:level';
 
@@ -109,7 +110,8 @@ copyButton.addEventListener('click', async () => {
 async function showSiteStatus(): Promise<void> {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   // Chrome only tells us the address of sites the extension may access.
-  if (tab?.id === undefined || !tab.url?.startsWith('https://claude.ai/')) return;
+  const site = siteFor(tab?.url);
+  if (tab?.id === undefined || !site) return;
   const status = el<HTMLElement>('site-status');
   try {
     const reply = await chrome.tabs.sendMessage<PageRequest, Status>(tab.id, { type: 'status' });
@@ -118,10 +120,10 @@ async function showSiteStatus(): Promise<void> {
       ? `Shortcut: ${shortcut}.`
       : 'To set a shortcut, open chrome://extensions/shortcuts.';
     status.textContent = reply.messageBox
-      ? `Claude page: the Zip button is ready, above the message box. ${hint}`
-      : 'Claude page: no message box found, so there is no Zip button.';
+      ? `${site.name} page: the Zip button is ready, above the message box. ${hint}`
+      : `${site.name} page: no message box found, so there is no Zip button.`;
   } catch {
-    status.textContent = 'Claude page: refresh it (F5) to get the Zip button.';
+    status.textContent = `${site.name} page: refresh it (F5) to get the Zip button.`;
   }
   status.hidden = false;
 }

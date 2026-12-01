@@ -1,15 +1,19 @@
 import { applyEdits, type Edit } from './edits';
 
 /**
- * Reads and edits the message box of a chat site (a contenteditable element).
+ * Reads and edits the message box of a chat site: a rich editor (contenteditable) or a plain text
+ * box (textarea).
  *
- * The message is read as Markdown-like text. Only characters that really are in the page can be
+ * A rich editor is read as Markdown-like text. Only characters that really are in the page can be
  * edited. Things the editor shows in another way (code blocks, list bullets, attachments) are part
- * of the text, so rules see them, but they are never edited.
+ * of the text, so rules see them, but they are never edited. In a plain text box, any text can be.
  */
 export interface Snapshot {
   text: string;
+  /** The editable pieces of a rich editor. Empty for a plain text box. */
   runs: Run[];
+  /** A plain text box: every character is editable. */
+  plain: boolean;
 }
 
 /** A piece of the text that is in one DOM text node. */
@@ -29,6 +33,7 @@ const BLOCKS = new Set(
 const OBJECT = '\uFFFC';
 
 export function readEditor(root: HTMLElement): Snapshot {
+  if (root instanceof HTMLTextAreaElement) return { text: root.value, runs: [], plain: true };
   const runs: Run[] = [];
   let text = '';
   let atLineStart = true;
@@ -62,7 +67,8 @@ export function readEditor(root: HTMLElement): Snapshot {
         if (!first || !atLineStart) add('\n');
         blockElement(child, editable, indent);
       } else if (tag === 'BR') {
-        add('\n');
+        // A break at the very end of a paragraph only keeps an empty one open. It adds no line.
+        if (!endsBlock(child, block)) add('\n');
       } else if (tag === 'CODE') {
         add('`');
         children(child, block, false, indent);
@@ -99,7 +105,14 @@ export function readEditor(root: HTMLElement): Snapshot {
   };
 
   children(root, root, true, '');
-  return { text, runs };
+  return { text, runs, plain: false };
+}
+
+function endsBlock(node: Node, block: Element): boolean {
+  for (let n: Node | null = node; n && n !== block; n = n.parentNode) {
+    if (n.nextSibling) return false;
+  }
+  return true;
 }
 
 /** Elements that editors add for themselves. They are not part of the message. */
@@ -114,6 +127,7 @@ function isEditorHelper(element: HTMLElement): boolean {
 
 /** True if there is text that may be edited, so not only code or attachments. */
 export function hasEditableText(snapshot: Snapshot): boolean {
+  if (snapshot.plain) return /\S/.test(snapshot.text);
   return snapshot.runs.some((r) => /\S/.test(snapshot.text.slice(r.start, r.end)));
 }
 
@@ -137,6 +151,7 @@ export function toRange(snapshot: Snapshot, start: number, end: number): Range |
 }
 
 export function canApply(snapshot: Snapshot, edit: Edit): boolean {
+  if (snapshot.plain) return true;
   if (edit.text.includes('\n') || snapshot.text.slice(edit.start, edit.end).includes('\n')) {
     return false;
   }
@@ -160,11 +175,7 @@ export async function editEditor(
   const done: Edit[] = [];
   // Last first, so the positions of the remaining edits stay right.
   for (const edit of [...edits].sort((a, b) => b.start - a.start)) {
-    const range = toRange(readEditor(root), edit.start, edit.end);
-    const selection = getSelection();
-    if (!range || !selection) return false;
-    selection.removeAllRanges();
-    selection.addRange(range);
+    if (!select(root, edit.start, edit.end)) return false;
     await settle();
     if (edit.text === '') document.execCommand('delete');
     else document.execCommand('insertText', false, edit.text);
@@ -173,8 +184,26 @@ export async function editEditor(
     if (readEditor(root).text !== applyEdits(original, done)) return false;
   }
   // The last edit was the first one in the text. Put the cursor at the end, ready to type on.
-  const last = readEditor(root).runs.at(-1);
-  if (last) getSelection()?.collapse(last.node, last.node.length);
+  if (root instanceof HTMLTextAreaElement) {
+    root.setSelectionRange(root.value.length, root.value.length);
+  } else {
+    const last = readEditor(root).runs.at(-1);
+    if (last) getSelection()?.collapse(last.node, last.node.length);
+  }
   await settle();
+  return true;
+}
+
+/** Selects some characters of the message, as if with the mouse. */
+function select(root: HTMLElement, start: number, end: number): boolean {
+  if (root instanceof HTMLTextAreaElement) {
+    root.setSelectionRange(start, end);
+    return true;
+  }
+  const range = toRange(readEditor(root), start, end);
+  const selection = getSelection();
+  if (!range || !selection) return false;
+  selection.removeAllRanges();
+  selection.addRange(range);
   return true;
 }

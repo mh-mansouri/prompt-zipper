@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest';
-import { canApply, readEditor, toRange } from '../src/extension/content/editor';
+import { canApply, hasEditableText, readEditor, toRange } from '../src/extension/content/editor';
 
 function editor(html: string): HTMLElement {
   const root = document.createElement('div');
@@ -18,6 +18,15 @@ const READ: [name: string, html: string, text: string][] = [
     'One\n\nTwo',
   ],
   ['line breaks', '<p>One<br>Two</p>', 'One\nTwo'],
+  // Quill (Gemini) keeps an empty paragraph open with a <br>, and has no trailing break helper.
+  ['an empty Quill editor', '<p><br></p>', ''],
+  ['a Quill blank line', '<p>One</p><p><br></p><p>Two</p>', 'One\n\nTwo'],
+  ['a break at the end of a line', '<p>One<br><br></p><p>Two</p>', 'One\n\nTwo'],
+  [
+    'a hard break at the end in ProseMirror',
+    '<p>One<br><br class="ProseMirror-trailingBreak"></p>',
+    'One\n',
+  ],
   ['an empty editor', '<p><br class="ProseMirror-trailingBreak"></p>', ''],
   ['bold text', '<p>Be <strong>very</strong> brief</p>', 'Be very brief'],
   ['inline code', '<p>Run <code>npm test</code> now</p>', 'Run `npm test` now'],
@@ -82,5 +91,27 @@ describe('canApply', () => {
     expect(check('<p>See <span contenteditable="false">f</span> now</p>', 'See \uFFFC n')).toBe(
       false,
     );
+  });
+});
+
+describe('a plain text box', () => {
+  const box = (value: string) => {
+    const textarea = document.createElement('textarea');
+    textarea.value = value;
+    document.body.replaceChildren(textarea);
+    return readEditor(textarea);
+  };
+
+  it('is read as it is', () => {
+    const snapshot = box('Please run `npm test`.\n\n- One');
+    expect(snapshot).toMatchObject({ text: 'Please run `npm test`.\n\n- One', plain: true });
+    expect(hasEditableText(snapshot)).toBe(true);
+    expect(hasEditableText(box(' \n '))).toBe(false);
+  });
+
+  it('allows any edit, also across lines', () => {
+    const snapshot = box('One\nTwo');
+    expect(canApply(snapshot, { start: 2, end: 5, text: '', hunk: 0 })).toBe(true);
+    expect(canApply(snapshot, { start: 0, end: 3, text: 'a\nb', hunk: 0 })).toBe(true);
   });
 });

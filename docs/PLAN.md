@@ -123,7 +123,7 @@ See [`src/core/types.ts`](../src/core/types.ts) for the full types.
 - No analytics, telemetry or remote logging.
 - Token counting is local. The tokenizer vocabulary (about 1 MB) is bundled with the extension and never downloaded at runtime.
 - Prompts are never stored. Settings stay on the user's device: in alpha, only the strength level, in the popup's `localStorage`. From beta on, settings move to `chrome.storage.local`.
-- Minimal permissions. Now: access to `claude.ai` only, for the in-page button. Later, if needed: `storage`, `activeTab`, `contextMenus` and the other supported chat sites.
+- Minimal permissions. Now: access to `claude.ai`, `chatgpt.com` and `gemini.google.com` only, for the in-page button. Later, if needed: `storage`, `activeTab` and `contextMenus`.
 - The in-page button reads the message only when clicked, changes it only on "Use this" (or Enter in the panel), and never sends it. While it changes the message, and for a moment after, it keeps Enter from reaching the site. The shortcut (Alt+Z) is handled by Chrome, so no page is watched for keys. Compression runs in the extension's background worker.
 - LLM rewrite is off by default. When it's on, a clear notice says the prompt will be sent to the chosen provider.
 
@@ -154,7 +154,7 @@ See [`src/core/types.ts`](../src/core/types.ts) for the full types.
 **Goal:** use Prompt Zipper where people actually write prompts, and compare methods.
 
 - [x] In-page "Zip" button on Claude.ai, tested on the live site
-- [ ] In-page "Zip" button on ChatGPT and Gemini
+- [x] In-page "Zip" button on ChatGPT and Gemini, tested on the live sites
 - [ ] Right-click menu: "Zip selected text"
 - [x] Diff view in the popup that highlights removed and changed words. Click a change to undo it
 - [x] Method 2: **Structure**. Turning paragraphs into bullets was dropped: it made 20 of 21 benchmark paragraphs longer

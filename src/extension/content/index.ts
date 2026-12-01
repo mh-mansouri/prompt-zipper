@@ -5,7 +5,7 @@ import type { PageRequest, Replies, Reply, Request, Status } from '../shared/mes
 import css from './content.css?inline';
 import { applyEdits, diffEdits, invertEdits, withoutChanges, type Edit } from './edits';
 import { canApply, editEditor, hasEditableText, readEditor } from './editor';
-import { composerCard, findComposer } from './sites';
+import { composerCard, findComposer, visibleBox } from './sites';
 
 /**
  * The "Zip" button next to the message box. It reads the message only when clicked, changes it only
@@ -330,7 +330,7 @@ function start(): void {
       hideDone();
       return;
     }
-    const box = found.getBoundingClientRect();
+    const box = visibleBox(found);
     const card = composerCard(found);
     const size = launch.getBoundingClientRect();
     const right = Math.max(innerWidth - box.right, 8);
