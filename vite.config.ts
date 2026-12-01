@@ -14,6 +14,7 @@ export default defineConfig({
     rolldownOptions: {
       input: {
         popup: resolve(import.meta.dirname, 'src/extension/popup/index.html'),
+        options: resolve(import.meta.dirname, 'src/extension/options/index.html'),
         background: resolve(import.meta.dirname, 'src/extension/background/index.ts'),
       },
       output: {

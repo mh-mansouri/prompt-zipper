@@ -1,6 +1,7 @@
 import { countTokens, LEVELS, zip, type Level } from '../../core';
-import { rulesAndStructure } from '../../methods';
+import { DEFAULT_METHOD, getMethod } from '../../methods';
 import type { PageRequest, Reply, Request } from '../shared/messages';
+import { DEFAULTS, loadSettings } from '../shared/settings';
 
 /**
  * Compresses text for the in-page button. Doing it here keeps the 1 MB tokenizer out of web pages.
@@ -9,9 +10,12 @@ import type { PageRequest, Reply, Request } from '../shared/messages';
 async function handle(request: Request): Promise<unknown> {
   if (typeof request.text !== 'string') throw new Error('Bad request');
   switch (request.type) {
-    case 'zip':
+    case 'zip': {
       if (!LEVELS.includes(request.level as Level)) throw new Error('Bad request');
-      return zip(request.text, rulesAndStructure, { level: request.level });
+      // Settings are only preferences: shorten anyway if they can't be read.
+      const { method } = await loadSettings().catch(() => DEFAULTS);
+      return zip(request.text, getMethod(method) ?? DEFAULT_METHOD, { level: request.level });
+    }
     case 'count':
       return countTokens(request.text);
     default:

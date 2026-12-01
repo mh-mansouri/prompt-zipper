@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Prompt Zipper</title>
+    <link rel="stylesheet" href="../shared/theme.css" />
     <link rel="stylesheet" href="../shared/diff.css" />
     <link rel="stylesheet" href="./popup.css" />
   </head>
@@ -48,7 +49,10 @@
     </main>
 
     <p id="site-status" hidden></p>
-    <footer>Runs locally. Your prompt never leaves your browser.</footer>
+    <footer>
+      Runs locally. Your prompt never leaves your browser.
+      <a id="open-settings" href="../options/index.html">Settings</a>
+    </footer>
 
     <script type="module" src="./popup.ts"></script>
   </body>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Prompt Zipper settings</title>
+    <link rel="icon" href="/icons/icon32.png" />
+    <link rel="stylesheet" href="../shared/theme.css" />
+    <link rel="stylesheet" href="./options.css" />
+  </head>
+  <body>
+    <header>
+      <img src="/icons/icon48.png" alt="" width="40" height="40" />
+      <h1>Prompt Zipper settings</h1>
+    </header>
+
+    <main>
+      <section>
+        <h2 id="level-title">Strength</h2>
+        <p class="hint">
+          How much to shorten. Picking a strength in the popup or the Zip panel changes this too.
+        </p>
+        <div id="level" class="choices" role="radiogroup" aria-labelledby="level-title"></div>
+      </section>
+
+      <section>
+        <h2 id="method-title">Method</h2>
+        <p class="hint">How prompts are shortened.</p>
+        <div id="method" class="choices" role="radiogroup" aria-labelledby="method-title"></div>
+      </section>
+
+      <section>
+        <h2 id="sites-title">Zip button</h2>
+        <p class="hint">Show the Zip button next to the message box on:</p>
+        <div id="sites" class="choices" role="group" aria-labelledby="sites-title"></div>
+        <p class="hint after">
+          Turning a site off hides the button, but Prompt Zipper keeps its access to the site. To
+          remove that too, change its
+          <button id="site-access" type="button" class="link">site access</button>.
+        </p>
+      </section>
+
+      <section>
+        <h2>Keyboard shortcut</h2>
+        <p class="row">
+          <span>Open or close the Zip panel: <kbd id="shortcut">…</kbd></span>
+          <button id="change-shortcut" type="button">Change</button>
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      <span id="saved" role="status" aria-live="polite"></span>
+      <button id="reset" type="button">Restore defaults</button>
+    </footer>
+    <p class="privacy">
+      Settings are kept in this browser only. Prompts are never stored, and nothing is sent
+      anywhere.
+    </p>
+
+    <script type="module" src="./options.ts"></script>
+  </body>
+</html>

@@ -1,10 +1,9 @@
-import { countTokens, LEVELS, zip, type Level } from '../../core';
-import { rulesAndStructure } from '../../methods';
+import { countTokens, zip, type Level } from '../../core';
+import { DEFAULT_METHOD, getMethod } from '../../methods';
 import { DiffView, tokenSummary } from '../shared/diff-view';
 import type { PageRequest, Status } from '../shared/messages';
+import { DEFAULTS, loadSettings, saveSettings } from '../shared/settings';
 import { siteFor } from '../shared/sites';
-
-const LEVEL_KEY = 'prompt-zipper:level';
 
 function el<T extends HTMLElement>(id: string): T {
   const node = document.getElementById(id);
@@ -27,10 +26,18 @@ const warning = el<HTMLElement>('warning');
 
 let tokensBefore = 0;
 
-// Only the strength setting is saved. Prompts are never stored.
-const savedLevel = localStorage.getItem(LEVEL_KEY);
-if (savedLevel && (LEVELS as readonly string[]).includes(savedLevel)) level.value = savedLevel;
-level.addEventListener('change', () => localStorage.setItem(LEVEL_KEY, level.value));
+// Settings are saved, in this browser only. Prompts are never stored.
+const settings = loadSettings().catch(() => ({ ...DEFAULTS }));
+void settings.then((s) => (level.value = s.level));
+level.addEventListener('change', () => {
+  void saveSettings({ level: level.value as Level }).catch(() => {});
+});
+// Alpha kept the strength here. It is in the settings now.
+localStorage.removeItem('prompt-zipper:level');
+el('open-settings').addEventListener('click', (e) => {
+  e.preventDefault();
+  void chrome.runtime.openOptionsPage();
+});
 
 function warn(message: string): void {
   warning.hidden = message === '';
@@ -63,7 +70,8 @@ showResult.addEventListener('click', () => showView('result'));
 async function run(): Promise<void> {
   const text = input.value;
   if (!text.trim()) return;
-  const r = await zip(text, rulesAndStructure, { level: level.value as Level });
+  const method = getMethod((await settings).method) ?? DEFAULT_METHOD;
+  const r = await zip(text, method, { level: level.value as Level });
   tokensBefore = r.tokensBefore;
   warn(
     r.intact
@@ -113,6 +121,11 @@ async function showSiteStatus(): Promise<void> {
   const site = siteFor(tab?.url);
   if (tab?.id === undefined || !site) return;
   const status = el<HTMLElement>('site-status');
+  status.hidden = false;
+  if ((await settings).offSites.includes(site.host)) {
+    status.textContent = `${site.name} page: the Zip button is turned off in Settings.`;
+    return;
+  }
   try {
     const reply = await chrome.tabs.sendMessage<PageRequest, Status>(tab.id, { type: 'status' });
     const shortcut = (await chrome.commands.getAll()).find((c) => c.name === 'zip')?.shortcut;
@@ -125,7 +138,6 @@ async function showSiteStatus(): Promise<void> {
   } catch {
     status.textContent = `${site.name} page: refresh it (F5) to get the Zip button.`;
   }
-  status.hidden = false;
 }
 
 showSiteStatus().catch(() => {

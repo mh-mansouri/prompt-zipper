@@ -201,6 +201,7 @@ function removeDecoration(text: string, changes: Change[]): string {
 export const structureCompressor: Compressor = {
   id: 'structure',
   name: 'Structure',
+  description: 'Merges rules that start the same way and removes rules that repeat.',
   async compress(input, { level }) {
     const changes: Change[] = [];
     if (level === 'light') return { output: input, changes };

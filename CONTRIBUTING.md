@@ -27,6 +27,7 @@ Thanks for your interest in helping.
 - `src/methods/`: compression methods. Each method implements `Compressor` from `src/core/types.ts`.
 - `src/methods/rules/rules.ts`: the rule list.
 - `src/extension/popup/`: the popup.
+- `src/extension/options/`: the settings page. The settings and their defaults are in `src/extension/shared/settings.ts`.
 - `src/extension/content/`: the in-page button and panel.
 - `src/extension/shared/sites.ts`: the supported chat sites and where their message box is. To add a site, list it there and in `content_scripts.matches` in `manifest.json` (a test checks that the two agree).
 - `src/extension/background/`: compresses text for the in-page button.
@@ -45,7 +46,7 @@ Thanks for your interest in helping.
 
 ## Adding a method
 
-1. Create `src/methods/<id>/index.ts` that exports a `Compressor`.
+1. Create `src/methods/<id>/index.ts` that exports a `Compressor`, with a one-sentence `description` for the settings page.
 2. Register it in `METHODS` in `src/methods/index.ts`.
 3. Add tests. The benchmark picks it up automatically.
 

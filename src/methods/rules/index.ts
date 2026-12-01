@@ -63,6 +63,7 @@ function applyRule(text: string, rule: Rule, changes: Change[]): string {
 export const rulesCompressor: Compressor = {
   id: 'rules',
   name: 'Rules',
+  description: 'Shortens wordy phrases and removes polite filler, such as "Could you please".',
   async compress(input, { level }) {
     const active = RULES.filter((r) => RANK[r.level] <= RANK[level]);
     const changes: Change[] = [];

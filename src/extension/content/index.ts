@@ -2,6 +2,7 @@ import { LEVELS, type Level } from '../../core/types';
 import { DiffView, tokenSummary } from '../shared/diff-view';
 import diffCss from '../shared/diff.css?inline';
 import type { PageRequest, Replies, Reply, Request, Status } from '../shared/messages';
+import { loadSettings, onSettingsChange, saveSettings, type Settings } from '../shared/settings';
 import css from './content.css?inline';
 import { applyEdits, diffEdits, invertEdits, withoutChanges, type Edit } from './edits';
 import { canApply, editEditor, hasEditableText, readEditor } from './editor';
@@ -115,6 +116,8 @@ function start(): void {
   let doneTimer: ReturnType<typeof setTimeout> | undefined;
   /** Enter was pressed in the panel and not released yet. */
   let enterDown = false;
+  /** The Zip button is on for this site in the settings. */
+  let enabled = true;
   /** Counts requests, so a late reply cannot replace a newer one. */
   let turn = 0;
 
@@ -222,7 +225,12 @@ function start(): void {
 
   const toggle = guard(() => (panel.hidden ? run() : close()));
   launch.addEventListener('click', toggle);
-  level.addEventListener('change', guard(run));
+  level.addEventListener('change', () => {
+    saveSettings({ level: level.value as Level }).catch(() => {
+      // Only a preference. The panel works without it.
+    });
+    guard(run)();
+  });
   closeButton.addEventListener('click', close);
   undoAll.addEventListener('click', () => view.toggleAll());
 
@@ -324,7 +332,7 @@ function start(): void {
 
   /** Keeps the button and panel next to the message box, without covering it. */
   function place(): void {
-    const found = findComposer();
+    const found = enabled ? findComposer() : undefined;
     launch.hidden = !found;
     if (!found) {
       hideDone();
@@ -357,10 +365,24 @@ function start(): void {
 
   chrome.runtime.onMessage.addListener((request: PageRequest, sender, sendResponse) => {
     if (sender.id !== chrome.runtime.id) return;
-    const messageBox = findComposer() !== undefined;
+    const messageBox = enabled && findComposer() !== undefined;
     if (request.type === 'status') sendResponse({ messageBox } satisfies Status);
     if (request.type === 'toggle' && messageBox) toggle();
   });
+
+  /** Follows the settings, also when they change in another tab. */
+  const useSettings = (settings: Settings) => {
+    enabled = !settings.offSites.includes(location.hostname);
+    if (panel.hidden) level.value = settings.level;
+    else if (!enabled) close();
+    place();
+  };
+  try {
+    loadSettings().then(useSettings, () => {});
+    onSettingsChange(useSettings);
+  } catch {
+    // The extension was updated or removed while the page was open.
+  }
 
   addEventListener('resize', place);
   addEventListener('scroll', place, { capture: true, passive: true });

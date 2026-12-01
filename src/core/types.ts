@@ -34,6 +34,8 @@ export interface Compressor {
   id: string;
   /** Name shown in the UI. */
   name: string;
+  /** One sentence for the settings page: what it changes. */
+  description?: string;
   compress(input: string, opts: CompressOptions): Promise<MethodResult>;
 }
 

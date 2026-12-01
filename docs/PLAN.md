@@ -122,8 +122,8 @@ See [`src/core/types.ts`](../src/core/types.ts) for the full types.
 
 - No analytics, telemetry or remote logging.
 - Token counting is local. The tokenizer vocabulary (about 1 MB) is bundled with the extension and never downloaded at runtime.
-- Prompts are never stored. Settings stay on the user's device: in alpha, only the strength level, in the popup's `localStorage`. From beta on, settings move to `chrome.storage.local`.
-- Minimal permissions. Now: access to `claude.ai`, `chatgpt.com` and `gemini.google.com` only, for the in-page button. Later, if needed: `storage`, `activeTab` and `contextMenus`.
+- Prompts are never stored. Settings (strength, method and the sites with a Zip button) stay on the user's device, in `chrome.storage.local`.
+- Minimal permissions. Now: `storage` for the settings, and access to `claude.ai`, `chatgpt.com` and `gemini.google.com` only, for the in-page button. Later, if needed: `activeTab` and `contextMenus`.
 - The in-page button reads the message only when clicked, changes it only on "Use this" (or Enter in the panel), and never sends it. While it changes the message, and for a moment after, it keeps Enter from reaching the site. The shortcut (Alt+Z) is handled by Chrome, so no page is watched for keys. Compression runs in the extension's background worker.
 - LLM rewrite is off by default. When it's on, a clear notice says the prompt will be sent to the chosen provider.
 
@@ -160,7 +160,7 @@ See [`src/core/types.ts`](../src/core/types.ts) for the full types.
 - [x] Method 2: **Structure**. Turning paragraphs into bullets was dropped: it made 20 of 21 benchmark paragraphs longer
 - [ ] Comparison view: run several methods and pick a result
 - [x] Chaining: run methods in sequence (the popup uses Rules, then Structure)
-- [ ] Options page: default method, strength level, sites the button appears on
+- [x] Options page: method, strength level, sites the button appears on. The strength picked in the popup or the Zip panel is remembered
 - [x] Report savings on the benchmark: 8.9% median at Normal with Rules + Structure (8.2% with Rules alone). Structure mostly helps rule files
 - [ ] GitHub issue templates for bugs, new rules and meaning-loss reports
 
@@ -190,7 +190,6 @@ A 15% median saving was a target for alpha, then beta, and was dropped as a requ
 
 ### Ideas saved for later
 
-- Remember the chosen strength in the in-page panel. Comes with the options page, because it needs the `storage` permission.
 - A view with only the short text, and the changes behind a button. Open question: seeing what was removed is what makes it safe.
 - The Zip button inside the site's own toolbar. Open question: it could break whenever the site changes.
 - Shorten while typing. Open question: it conflicts with reading the message only on click.
