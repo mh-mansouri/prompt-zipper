@@ -12,7 +12,7 @@ Prompts and rule files often carry extra words that cost tokens without adding m
 
 1. Paste or select a prompt, or click **Zip** next to a chat box.
 2. Prompt Zipper shortens it and keeps code, data rows, URLs, numbers and quotes unchanged.
-3. You see the token savings and what changed, and you choose what to keep. Click any change to undo it.
+3. You see the token savings and what changed, and you choose what to keep. Click any change to undo it. In the popup, you can also compare the methods and pick the result you like best.
 
 The rules are written for English prompts. Text you paste in without quotes or a code block is treated as part of the prompt, so review the result before you send it.
 
@@ -41,7 +41,7 @@ Then, in Chrome:
 
 1. Open `chrome://extensions` and turn on **Developer mode**.
 2. Click **Load unpacked** and select the `dist` folder.
-3. Click the Prompt Zipper icon, paste a prompt, and click **Zip**. Or type a message on Claude, ChatGPT or Gemini and click **Zip** above the message box (or press Alt+Z). Press Enter or click **Use this** to apply the result, and **Undo** to go back.
+3. Click the Prompt Zipper icon, paste a prompt, and click **Zip**. Each method shows how much it saves; click one to see its result. Or type a message on Claude, ChatGPT or Gemini and click **Zip** above the message box (or press Alt+Z). Press Enter or click **Use this** to apply the result, and **Undo** to go back.
 4. To change the strength, the method or the sites with a **Zip** button, click **Settings** at the bottom of the popup.
 
 ## Contributing

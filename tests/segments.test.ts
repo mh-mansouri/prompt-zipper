@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { tokenSummary } from '../src/extension/shared/diff-view';
+import { savingText, tokenSummary } from '../src/extension/shared/diff-view';
 import { segments } from '../src/extension/shared/segments';
 
 describe('segments', () => {
@@ -31,5 +31,16 @@ describe('tokenSummary', () => {
     [9, 10, 1, 1, 'Not shorter (9 → 10 tokens)'],
   ])('%i -> %i, %i changes, %i kept', (before, after, all, kept, text) => {
     expect(tokenSummary(before, after, { all, kept })).toBe(text);
+  });
+});
+
+describe('savingText', () => {
+  it.each([
+    [17, 9, '47% shorter'],
+    [17, 17, 'Same length'],
+    [500, 499, 'Less than 1% shorter'],
+    [9, 10, 'Not shorter'],
+  ])('%i -> %i', (before, after, text) => {
+    expect(savingText(before, after)).toBe(text);
   });
 });

@@ -1,6 +1,6 @@
-import { countTokens, zip, type Level } from '../../core';
-import { DEFAULT_METHOD, getMethod } from '../../methods';
-import { DiffView, tokenSummary } from '../shared/diff-view';
+import { countTokens, zip, type Compressor, type CompressResult, type Level } from '../../core';
+import { DEFAULT_METHOD, getMethod, METHODS } from '../../methods';
+import { DiffView, savingText, tokenSummary } from '../shared/diff-view';
 import type { PageRequest, Status } from '../shared/messages';
 import { DEFAULTS, loadSettings, saveSettings } from '../shared/settings';
 import { siteFor } from '../shared/sites';
@@ -23,12 +23,19 @@ const showResult = el<HTMLButtonElement>('show-result');
 const result = el<HTMLElement>('result');
 const stats = el<HTMLElement>('stats');
 const warning = el<HTMLElement>('warning');
+const methodsElement = el<HTMLElement>('methods');
+const makeDefault = el<HTMLButtonElement>('make-default');
 
 let tokensBefore = 0;
 
 // Settings are saved, in this browser only. Prompts are never stored.
 const settings = loadSettings().catch(() => ({ ...DEFAULTS }));
-void settings.then((s) => (level.value = s.level));
+/** The method picked in the settings. */
+let defaultMethod: Compressor = DEFAULT_METHOD;
+void settings.then((s) => {
+  level.value = s.level;
+  defaultMethod = getMethod(s.method) ?? DEFAULT_METHOD;
+});
 level.addEventListener('change', () => {
   void saveSettings({ level: level.value as Level }).catch(() => {});
 });
@@ -67,11 +74,38 @@ function showView(name: 'changes' | 'result'): void {
 showChanges.addEventListener('click', () => showView('changes'));
 showResult.addEventListener('click', () => showView('result'));
 
+/** One result per method, to compare them. The picked one is shown, copied and can be undone. */
+let results: { method: Compressor; result: CompressResult; button: HTMLButtonElement }[] = [];
+let picked: Compressor = DEFAULT_METHOD;
+
 async function run(): Promise<void> {
   const text = input.value;
   if (!text.trim()) return;
-  const method = getMethod((await settings).method) ?? DEFAULT_METHOD;
-  const r = await zip(text, method, { level: level.value as Level });
+  await settings;
+  const opts = { level: level.value as Level };
+  results = [];
+  for (const method of METHODS) {
+    const r = await zip(text, method, opts);
+    const saving = document.createElement('small');
+    saving.textContent = savingText(r.tokensBefore, r.tokensAfter);
+    const button = Object.assign(document.createElement('button'), { type: 'button' });
+    button.append(method.name, saving);
+    button.addEventListener('click', () => pick(method));
+    results.push({ method, result: r, button });
+  }
+  methodsElement.replaceChildren(...results.map((r) => r.button));
+  pick(defaultMethod);
+}
+
+/** Shows one method's result. Changes undone in the one shown before are forgotten. */
+function pick(method: Compressor): void {
+  const found = results.find((r) => r.method === method);
+  if (!found) return;
+  picked = method;
+  const r = found.result;
+  for (const { method: m, button } of results) {
+    button.setAttribute('aria-pressed', String(m === method));
+  }
   tokensBefore = r.tokensBefore;
   warn(
     r.intact
@@ -79,13 +113,29 @@ async function run(): Promise<void> {
       : 'A rule touched protected text (code, a URL, a quote or a number), so the prompt was left unchanged. Please report this as a bug.',
   );
   view.show(r.diff);
+  makeDefault.hidden = method === defaultMethod;
+  makeDefault.textContent = `Use ${method.name} by default`;
   render();
 }
+
+makeDefault.addEventListener('click', () => {
+  const method = picked;
+  saveSettings({ method: method.id }).then(
+    () => {
+      defaultMethod = method;
+      makeDefault.hidden = picked === defaultMethod;
+    },
+    (error: unknown) => warn(`Could not save the setting: ${String(error)}`),
+  );
+});
 
 /** Never fail silently: show what went wrong instead of a stale result. */
 function start(): void {
   run().catch((error: unknown) => {
     view.clear();
+    results = [];
+    methodsElement.replaceChildren();
+    makeDefault.hidden = true;
     output.value = '';
     stats.textContent = '';
     undoAllButton.hidden = true;

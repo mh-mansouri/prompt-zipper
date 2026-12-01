@@ -155,7 +155,7 @@ export function tokenSummary(
   if (counts.all === 0) return `Nothing to shorten at this strength (about ${before} tokens)`;
   const kept = counts.kept < counts.all ? ` · ${counts.kept} of ${counts.all} changes kept` : '';
   if (after === before) return `Same length (about ${before} tokens)${kept}`;
-  const percent = before ? Math.round(((before - after) / before) * 100) : 0;
+  const percent = percentShorter(before, after);
   const share =
     after > before
       ? 'Not shorter'
@@ -163,4 +163,16 @@ export function tokenSummary(
         ? 'Less than 1% shorter'
         : `About ${percent}% shorter`;
   return `${share} (${before} → ${after} tokens)${kept}`;
+}
+
+/** The saving in a few words, to compare methods: "28% shorter". */
+export function savingText(before: number, after: number): string {
+  if (after === before) return 'Same length';
+  if (after > before) return 'Not shorter';
+  const percent = percentShorter(before, after);
+  return percent < 1 ? 'Less than 1% shorter' : `${percent}% shorter`;
+}
+
+function percentShorter(before: number, after: number): number {
+  return before ? Math.round(((before - after) / before) * 100) : 0;
 }

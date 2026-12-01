@@ -158,7 +158,7 @@ See [`src/core/types.ts`](../src/core/types.ts) for the full types.
 - [ ] Right-click menu: "Zip selected text"
 - [x] Diff view in the popup that highlights removed and changed words. Click a change to undo it
 - [x] Method 2: **Structure**. Turning paragraphs into bullets was dropped: it made 20 of 21 benchmark paragraphs longer
-- [ ] Comparison view: run several methods and pick a result
+- [x] Comparison view in the popup: run every method, see each saving, pick a result, and make it the default
 - [x] Chaining: run methods in sequence (the popup uses Rules, then Structure)
 - [x] Options page: method, strength level, sites the button appears on. The strength picked in the popup or the Zip panel is remembered
 - [x] Report savings on the benchmark: 8.9% median at Normal with Rules + Structure (8.2% with Rules alone). Structure mostly helps rule files

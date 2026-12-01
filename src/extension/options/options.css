@@ -94,14 +94,6 @@ kbd {
   padding: 2px 6px;
 }
 
-button.link {
-  border: none;
-  padding: 0;
-  background: none;
-  color: var(--accent);
-  text-decoration: underline;
-}
-
 footer {
   display: flex;
   align-items: center;
