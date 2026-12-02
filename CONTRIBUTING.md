@@ -2,6 +2,16 @@
 
 Thanks for your interest in helping.
 
+## Reporting a problem
+
+Open an [issue](https://github.com/mh-mansouri/prompt-zipper/issues/new/choose) and pick a form:
+
+- **Meaning lost:** a shortened prompt means something different. These matter most.
+- **Bug:** something doesn't work.
+- **Rule suggestion:** a wordy phrase Prompt Zipper could shorten.
+
+Issues are public, so remove anything private from prompts and screenshots first.
+
 ## How to contribute
 
 1. Fork the repo and create a branch from `main`.

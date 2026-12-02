@@ -1,0 +1,73 @@
+name: Meaning lost
+description: A shortened prompt means something different from yours.
+title: '[Meaning lost] '
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting this. Keeping the meaning is Prompt Zipper's first rule, so these reports matter most.
+
+        **Issues are public.** Before you paste a prompt, remove anything private, such as names, keys, company details or file paths. Better still, write a short made-up prompt that shows the same problem.
+  - type: textarea
+    id: original
+    attributes:
+      label: Your prompt
+      description: The text before Prompt Zipper changed it. The shorter, the better.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What Prompt Zipper made of it
+      description: In the popup, click **Result** and copy it. On a chat site, copy the message box after **Use this**.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: lost
+    attributes:
+      label: What meaning was lost or changed
+      placeholder: '"Do not edit files unless asked" became "Do not edit files", so the exception was lost.'
+    validations:
+      required: true
+  - type: dropdown
+    id: level
+    attributes:
+      label: Strength
+      options:
+        - Light
+        - Normal
+        - Aggressive
+    validations:
+      required: true
+  - type: dropdown
+    id: method
+    attributes:
+      label: Method
+      description: Shown in the popup after you click Zip. The Zip button on chat sites uses the one in Settings.
+      options:
+        - Rules + Structure (the default)
+        - Rules
+        - Structure
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options:
+        - Popup
+        - Zip button on Claude
+        - Zip button on ChatGPT
+        - Zip button on Gemini
+    validations:
+      required: true
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Privacy
+      options:
+        - label: I removed anything private from the text above.
+          required: true

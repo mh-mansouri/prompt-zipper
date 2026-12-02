@@ -46,7 +46,7 @@ Then, in Chrome:
 
 ## Contributing
 
-Prompt Zipper is an open project and contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Prompt Zipper is an open project and contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). If a shortened prompt means something different from yours, please [report it](https://github.com/mh-mansouri/prompt-zipper/issues/new?template=1-meaning-lost.yml).
 
 ## Privacy
 

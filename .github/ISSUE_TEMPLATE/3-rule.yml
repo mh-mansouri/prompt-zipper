@@ -1,0 +1,49 @@
+name: Rule suggestion
+description: A wordy phrase that Prompt Zipper could shorten.
+title: '[Rule] '
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Meaning comes first: a rule is added only if it can never change what a prompt asks for. See "Adding a rule" in [CONTRIBUTING.md](https://github.com/mh-mansouri/prompt-zipper/blob/main/CONTRIBUTING.md#adding-a-rule). The rules are written for English prompts.
+  - type: input
+    id: phrase
+    attributes:
+      label: The wordy phrase
+      placeholder: in order to
+    validations:
+      required: true
+  - type: input
+    id: shorter
+    attributes:
+      label: What it becomes
+      description: Leave it empty if the phrase should be removed.
+      placeholder: to
+  - type: textarea
+    id: examples
+    attributes:
+      label: Prompts it should shorten
+      description: One per line, with the result.
+      placeholder: Run the tests in order to find bugs. → Run the tests to find bugs.
+    validations:
+      required: true
+  - type: textarea
+    id: keep
+    attributes:
+      label: Prompts it must leave alone
+      description: Sentences where the same words carry meaning. Think of other senses of each word. If you can't find any, write "None found".
+      placeholder: Put the files in order to the right of the list. ("in order" means sorted here.)
+    validations:
+      required: true
+  - type: dropdown
+    id: level
+    attributes:
+      label: Strength
+      options:
+        - Light (an exact shorter form)
+        - Normal (polite filler that gives no instruction)
+        - Aggressive (hedges, intensifiers and articles)
+        - Not sure
+    validations:
+      required: true

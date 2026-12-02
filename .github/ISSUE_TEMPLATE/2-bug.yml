@@ -1,0 +1,67 @@
+name: Bug
+description: Something doesn't work, such as the Zip button, the popup or the settings.
+title: '[Bug] '
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        If the problem is that a shortened prompt means something else, use **Meaning lost** instead.
+
+        **Issues are public.** Don't paste private prompts, and check that screenshots show nothing private.
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to make it happen again
+      placeholder: |
+        1. Open chatgpt.com and type "Please write a summary."
+        2. Press Alt+Z.
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options:
+        - Popup
+        - Zip button on Claude
+        - Zip button on ChatGPT
+        - Zip button on Gemini
+        - Settings page
+        - Somewhere else
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Prompt Zipper version
+      description: On the Prompt Zipper card in chrome://extensions.
+      placeholder: 0.0.1
+    validations:
+      required: true
+  - type: input
+    id: chrome
+    attributes:
+      label: Chrome version
+      description: The first line of chrome://version.
+      placeholder: '143.0.7499.40 (Official Build) (64-bit)'
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Screenshots or anything else
+      description: Optional. Errors from the page's console (F12) help too.

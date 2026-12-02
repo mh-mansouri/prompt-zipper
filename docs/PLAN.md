@@ -162,7 +162,7 @@ See [`src/core/types.ts`](../src/core/types.ts) for the full types.
 - [x] Chaining: run methods in sequence (the popup uses Rules, then Structure)
 - [x] Options page: method, strength level, sites the button appears on. The strength picked in the popup or the Zip panel is remembered
 - [x] Report savings on the benchmark: 8.9% median at Normal with Rules + Structure (8.2% with Rules alone). Structure mostly helps rule files
-- [ ] GitHub issue templates for bugs, new rules and meaning-loss reports
+- [x] GitHub issue templates for bugs, new rules and meaning-loss reports
 
 A 15% median saving was a target for alpha, then beta, and was dropped as a requirement: short, direct prompts have little to remove, and safe local methods should not be pushed to remove more. The benchmark still reports savings.
 
