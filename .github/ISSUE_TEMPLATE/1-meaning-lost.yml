@@ -62,6 +62,7 @@ body:
         - Zip button on Claude
         - Zip button on ChatGPT
         - Zip button on Gemini
+        - Zip button on Grok
     validations:
       required: true
   - type: checkboxes

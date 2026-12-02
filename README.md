@@ -20,11 +20,11 @@ Compression runs locally in your browser by default. Token counts are local too:
 
 ## Roadmap
 
-| Phase     | Who it's for                | Highlights                                                                            |
-| --------- | --------------------------- | ------------------------------------------------------------------------------------- |
-| **Alpha** | Developers                  | Core library, rule-based method, popup, benchmark set                                 |
-| **Beta**  | Testers                     | In-page button on ChatGPT, Claude.ai and Gemini; diff view; compare and chain methods |
-| **v0**    | Everyone (Chrome Web Store) | Opt-in LLM rewrite, auto-select the best method, contributor guide                    |
+| Phase     | Who it's for                | Highlights                                                                                  |
+| --------- | --------------------------- | ------------------------------------------------------------------------------------------- |
+| **Alpha** | Developers                  | Core library, rule-based method, popup, benchmark set                                       |
+| **Beta**  | Testers                     | In-page button on ChatGPT, Claude.ai, Gemini and Grok; diff view; compare and chain methods |
+| **v0**    | Everyone (Chrome Web Store) | Opt-in LLM rewrite, auto-select the best method, contributor guide                          |
 
 Details: [docs/PLAN.md](docs/PLAN.md)
 
@@ -39,7 +39,7 @@ To update, unzip the new version into the same folder, then click the reload arr
 ## Use it
 
 1. Click the Prompt Zipper icon, paste a prompt, and click **Zip**. Each method shows how much it saves; click one to see its result.
-2. Or type a message on Claude, ChatGPT or Gemini and click **Zip** above the message box (or press Alt+Z). Press Enter or click **Use this** to apply the result, and **Undo** to go back.
+2. Or type a message on Claude, ChatGPT, Gemini or Grok and click **Zip** above the message box (or press Alt+Z). Press Enter or click **Use this** to apply the result, and **Undo** to go back.
 3. On any page, select text, right-click it and pick **Zip selected text**. The popup opens with it, already zipped.
 4. To change the strength, the method or the sites with a **Zip** button, click **Settings** at the bottom of the popup.
 
@@ -62,7 +62,7 @@ Prompt Zipper is an open project and contributions are welcome. See [CONTRIBUTIN
 
 The extension asks for:
 
-- Access to claude.ai, chatgpt.com and gemini.google.com, to show a **Zip** button next to the message box. It reads your message only when you click **Zip** or press Alt+Z, changes it only when you click **Use this** or press Enter in the panel, and never sends it.
+- Access to claude.ai, chatgpt.com, gemini.google.com and grok.com, to show a **Zip** button next to the message box. It reads your message only when you click **Zip** or press Alt+Z, changes it only when you click **Use this** or press Enter in the panel, and never sends it.
 - `contextMenus`, `activeTab` and `scripting`, for **Zip selected text** in the right-click menu. Only when you click it, it reads the text you selected in that tab and hands it to the popup, in memory.
 - `storage`, to keep your settings in this browser.
 

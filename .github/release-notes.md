@@ -9,7 +9,7 @@ To update later, unzip the new version into the same folder, then click the relo
 ## What you can do
 
 - **Popup:** paste a prompt and click **Zip**. Compare the methods, click any change to undo it, and copy the result.
-- **Zip button** on Claude, ChatGPT and Gemini, above the message box (or press Alt+Z). Press Enter or click **Use this** to apply the result, and **Undo** to go back. It never sends your message.
+- **Zip button** on Claude, ChatGPT, Gemini and Grok, above the message box (or press Alt+Z). Press Enter or click **Use this** to apply the result, and **Undo** to go back. It never sends your message.
 - **Right-click** selected text on any page and pick **Zip selected text**.
 - **Settings:** the strength, the method and the sites with a Zip button.
 

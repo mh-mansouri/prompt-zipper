@@ -35,6 +35,15 @@ export const SITES: readonly Site[] = [
     ],
   },
   {
+    host: 'grok.com',
+    name: 'Grok',
+    composers: [
+      'form .ProseMirror[contenteditable="true"]',
+      '.ProseMirror[contenteditable="true"]',
+      '[contenteditable="true"][role="textbox"]',
+    ],
+  },
+  {
     host: 'gemini.google.com',
     name: 'Gemini',
     composers: [
