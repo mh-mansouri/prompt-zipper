@@ -60,6 +60,14 @@ Issues are public, so remove anything private from prompts and screenshots first
 2. Register it in `METHODS` in `src/methods/index.ts`.
 3. Add tests. The benchmark picks it up automatically.
 
+## Releasing
+
+1. Set the new version: `npm version 0.1.0-beta.2 --no-git-tag-version`, then the same version in `src/extension/public/manifest.json`: `version_name` as it is, and `version` with only the numbers (`0.1.0`). A test checks that they agree.
+2. Commit and push.
+3. Push a tag with the same version: `git tag v0.1.0-beta.2 && git push origin v0.1.0-beta.2`.
+
+The Release workflow then runs the checks, zips `dist/` and publishes the release with the notes in `.github/release-notes.md`. A version with `-` in it (beta, rc) is marked as a pre-release.
+
 ## Ideas welcome
 
 - New compression methods

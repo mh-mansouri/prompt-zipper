@@ -163,6 +163,7 @@ See [`src/core/types.ts`](../src/core/types.ts) for the full types.
 - [x] Options page: method, strength level, sites the button appears on. The strength picked in the popup or the Zip panel is remembered
 - [x] Report savings on the benchmark: 8.9% median at Normal with Rules + Structure (7.9% with Rules alone, since "in order to" is kept where it can mean sorted). Structure mostly helps rule files
 - [x] GitHub issue templates for bugs, new rules and meaning-loss reports
+- [ ] Release zip for testers, built and published by CI from a version tag (workflow ready, first release not published yet)
 
 A 15% median saving was a target for alpha, then beta, and was dropped as a requirement: short, direct prompts have little to remove, and safe local methods should not be pushed to remove more. The benchmark still reports savings.
 

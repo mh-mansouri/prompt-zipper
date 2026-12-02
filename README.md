@@ -2,7 +2,7 @@
 
 A Chrome extension that shortens your prompts without losing their meaning, so they use fewer tokens.
 
-> **Status:** Beta in progress. See the full [plan](docs/PLAN.md).
+> **Status:** Beta. [Install it](#install-the-beta) and tell us what you find. See the full [plan](docs/PLAN.md).
 
 ## Why
 
@@ -28,7 +28,22 @@ Compression runs locally in your browser by default. Token counts are local too:
 
 Details: [docs/PLAN.md](docs/PLAN.md)
 
-## Try it
+## Install the beta
+
+1. Download `prompt-zipper-<version>.zip` from the [latest release](https://github.com/mh-mansouri/prompt-zipper/releases) and unzip it into a folder you will keep. Chrome loads the extension from that folder.
+2. Open `chrome://extensions` and turn on **Developer mode**.
+3. Click **Load unpacked** and select the unzipped folder.
+
+To update, unzip the new version into the same folder, then click the reload arrow on the Prompt Zipper card.
+
+## Use it
+
+1. Click the Prompt Zipper icon, paste a prompt, and click **Zip**. Each method shows how much it saves; click one to see its result.
+2. Or type a message on Claude, ChatGPT or Gemini and click **Zip** above the message box (or press Alt+Z). Press Enter or click **Use this** to apply the result, and **Undo** to go back.
+3. On any page, select text, right-click it and pick **Zip selected text**. The popup opens with it, already zipped.
+4. To change the strength, the method or the sites with a **Zip** button, click **Settings** at the bottom of the popup.
+
+## Build it yourself
 
 You need [Node.js](https://nodejs.org/) 22.13 or newer.
 
@@ -37,13 +52,7 @@ npm install
 npm run build
 ```
 
-Then, in Chrome:
-
-1. Open `chrome://extensions` and turn on **Developer mode**.
-2. Click **Load unpacked** and select the `dist` folder.
-3. Click the Prompt Zipper icon, paste a prompt, and click **Zip**. Each method shows how much it saves; click one to see its result. Or type a message on Claude, ChatGPT or Gemini and click **Zip** above the message box (or press Alt+Z). Press Enter or click **Use this** to apply the result, and **Undo** to go back.
-4. On any page, select text, right-click it and pick **Zip selected text**. The popup opens with it, already zipped.
-5. To change the strength, the method or the sites with a **Zip** button, click **Settings** at the bottom of the popup.
+Then load the `dist` folder with **Load unpacked**, as above. To publish a release, see [CONTRIBUTING.md](CONTRIBUTING.md#releasing).
 
 ## Contributing
 
