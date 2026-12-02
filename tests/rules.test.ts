@@ -14,7 +14,14 @@ type Example = [id: string, input: string, expected: string];
 /** Every rule must appear here at least once. Each example runs at the rule's own level. */
 const EXAMPLES: Example[] = [
   // Light
-  ['wordy/in-order-to', 'Run tests in order to find bugs.', 'Run tests to find bugs.'],
+  ['wordy/in-order-to', 'Run the build in order to find bugs.', 'Run the build to find bugs.'],
+  [
+    'wordy/in-order-to',
+    'Sort the list. In order to find errors, read it.',
+    'Sort the list. To find errors, read it.',
+  ],
+  ['wordy/so-as-to', 'Wait so as to avoid errors.', 'Wait to avoid errors.'],
+  ['wordy/so-as-to', 'Retry in an effort to connect.', 'Retry to connect.'],
   ['wordy/in-order-to', 'In order to start, run setup.', 'To start, run setup.'],
   ['wordy/because', 'It failed due to the fact that it expired.', 'It failed because it expired.'],
   ['wordy/although', 'Despite the fact that it works, fix it.', 'Although it works, fix it.'],
@@ -121,6 +128,12 @@ describe('rules: examples', () => {
 
 /** These must come back unchanged, at the given level and every level below it. */
 const UNCHANGED: [name: string, level: Level, input: string][] = [
+  // "in order" that means sorted, or one after another
+  ['in order, then a place', 'light', 'Put the file in order to the right of the list.'],
+  ['in order after a sorting verb', 'light', 'Keep the code in order to avoid mistakes.'],
+  ['in order after a plural', 'light', 'Run the migrations in order to avoid conflicts.'],
+  ['in order after "sort"', 'light', 'Sort it in order to find errors.'],
+  ['in order before a pronoun', 'light', 'Return them in order to me.'],
   // Spaces, commas and dots that are data or code
   ['dotfiles', 'normal', 'Add .gitignore and target .NET now.'],
   ['shell dots', 'normal', 'Run git add . and commit.'],
@@ -193,15 +206,18 @@ describe('rules: meaning is kept', () => {
 
   it('shortens the sentence around a comma list', async () => {
     const r = await run(
-      'Please read id,name,amount. Please sort it in order to find errors.',
+      'Please read id,name,amount. Please check it in order to find errors.',
       'normal',
     );
-    expect(r.output).toBe('Read id,name,amount. Sort it to find errors.');
+    expect(r.output).toBe('Read id,name,amount. Check it to find errors.');
   });
 
   it('shortens sentences with thousands separators', async () => {
-    const r = await run('Read 12,000 rows in order to start.\nPlease skip 3,000 rows.', 'normal');
-    expect(r.output).toBe('Read 12,000 rows to start.\nSkip 3,000 rows.');
+    const r = await run(
+      'Read 12,000 rows at once in order to start.\nPlease skip 3,000 rows.',
+      'normal',
+    );
+    expect(r.output).toBe('Read 12,000 rows at once to start.\nSkip 3,000 rows.');
   });
 
   it('keeps doubt: "I think that" never becomes a fact', async () => {

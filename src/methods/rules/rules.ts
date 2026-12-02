@@ -47,9 +47,30 @@ function opener(id: string, source: string, replace = ''): RuleBody {
   return { id, find, replace, startOnly: true };
 }
 
+/**
+ * "in order" can also mean sorted, or one after another: "Put the files in order to the right",
+ * "Keep the steps in order to avoid mistakes", "Run the migrations in order to avoid conflicts".
+ * So "in order to" is only shortened where that can't be meant.
+ */
+const IN_ORDER_TO: RuleBody = {
+  id: 'wordy/in-order-to',
+  find: new RegExp(
+    // Not after a verb that can put things in order, earlier in the same sentence.
+    '(?<!\\b(?:keep|kept|put|plac|arrang|sort|order|list|number|rank|lin(?:e|ing)|organi[sz])\\w*\\b[^.!?\\n]*)' +
+      // Not right after a plural, such as "the steps".
+      '(?<!\\b(?!(?:was|has|does|its|as|yes|always|perhaps|sometimes|whereas)\\b)\\p{L}*[a-hj-rt-z]s[ \\t]+)' +
+      '\\bin order to\\b' +
+      // Not before a place or a thing ("to the right"): only before a verb.
+      '(?![ \\t]+(?:the|a|an|this|that|these|those|my|your|our|their|his|her|its|each|every|all|any|some|no|it|them|him|me|us|which|whom|what)\\b|[ \\t]+\\uE000)',
+    'giu',
+  ),
+  replace: 'to',
+};
+
 /** Exact equivalents: same meaning, fewer words. Safe at every level. */
 const WORDY: RuleBody[] = [
-  phrase('wordy/in-order-to', 'in order to|so as to|in an effort to', 'to'),
+  IN_ORDER_TO,
+  phrase('wordy/so-as-to', 'so as to|in an effort to', 'to'),
   phrase('wordy/because', '(?:due|owing) to the fact that|for the reason that', 'because'),
   phrase('wordy/although', '(?:despite|in spite of) the fact that', 'although'),
   phrase('wordy/despite', 'in spite of', 'despite'),
