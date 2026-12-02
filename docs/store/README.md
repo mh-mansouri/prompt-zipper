@@ -67,7 +67,7 @@ Prompt Zipper shortens prompts for AI chat tools without changing their meaning:
 | `scripting`      | Runs one function in the current tab, only when the user clicks "Zip selected text" (with activeTab), to read the selection. No other code is injected this way.                                                              |
 | Host permissions | claude.ai, chatgpt.com, gemini.google.com and grok.com: shows a Zip button above the message box. It reads the message only when the user clicks Zip or presses Alt+Z, changes it only when they confirm, and never sends it. |
 
-**Remote code:** No, I am not using remote code. (All code is in the package.)
+**Remote code:** only if the dashboard asks (it may not show the question at all), pick "No, I am not using remote code". All code is in the package.
 
 **Data usage:** tick none of the data types: nothing leaves the browser. The message text is read and shortened on the device only. Then tick all three certifications (not sold, not used for unrelated purposes, not used for creditworthiness).
 
@@ -75,13 +75,15 @@ Prompt Zipper shortens prompts for AI chat tools without changing their meaning:
 
 ## 4. Distribution tab
 
-| Field      | Value                                                           |
-| ---------- | --------------------------------------------------------------- |
-| Payments   | Free                                                            |
-| Visibility | **Unlisted** for now (only people with the link). Public later. |
-| Regions    | All regions                                                     |
+| Field      | Value                                                                                            |
+| ---------- | ------------------------------------------------------------------------------------------------ |
+| Payments   | Free                                                                                             |
+| Visibility | **Public** (anyone can find it). Unlisted = only people with the link. Both get the same review. |
+| Regions    | All regions                                                                                      |
 
-## 5. Account tab (once)
+## 5. Account page (once)
+
+It is not a tab inside the item. Leave the item (back to the list of items), then open **Account** (in newer dashboards: **Settings**) in the left menu.
 
 - **Contact email** is shown publicly on the listing. Use an address you are happy to publish.
 - **Trader status** (an EU requirement): state whether you publish as a trader. For a free, open-source project with no income this is usually "non-trader", but it is your legal choice.
