@@ -11,6 +11,8 @@ export default defineConfig({
     emptyOutDir: false, // scripts/build.mjs empties it.
     // The bundled tokenizer vocabulary is ~1 MB. It loads from disk, not the network.
     chunkSizeWarningLimit: 1500,
+    // Chrome supports module preloading itself, so the polyfill (which uses fetch) isn't needed.
+    modulePreload: { polyfill: false },
     rolldownOptions: {
       input: {
         popup: resolve(import.meta.dirname, 'src/extension/popup/index.html'),

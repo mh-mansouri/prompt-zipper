@@ -66,7 +66,7 @@ The extension asks for:
 - `contextMenus`, `activeTab` and `scripting`, for **Zip selected text** in the right-click menu. Only when you click it, it reads the text you selected in that tab and hands it to the popup, in memory.
 - `storage`, to keep your settings in this browser.
 
-It has no other permissions. Your prompts are not stored and do not leave your browser.
+It has no other permissions. Your prompts are not stored and do not leave your browser. See the full [privacy policy](PRIVACY.md).
 
 Prompt Zipper does not collect personal data. We may use different methods to compress/minimize prompts in order to compare, select, or merge those methods.
 

@@ -176,8 +176,8 @@ A 15% median saving was a target for alpha, then beta, and was dropped as a requ
 
 - [ ] Method 3: **LLM rewrite** (opt-in, uses your own key)
 - [ ] Auto-select: pick the best result based on the benchmark metrics
-- [ ] Privacy policy page, as required by the Chrome Web Store
-- [ ] Store listing: icon, screenshots, description
+- [x] Privacy policy page, as required by the Chrome Web Store ([PRIVACY.md](../PRIVACY.md))
+- [ ] Store listing: icon, screenshots, description (ready in [docs/store](store/README.md); upload pending)
 - [ ] Contributor guide: how to add a rule, how to add a method (with a template), how to add a benchmark prompt
 - [ ] `good first issue` labels for new contributors
 
