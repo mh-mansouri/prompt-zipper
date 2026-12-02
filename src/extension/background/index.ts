@@ -2,6 +2,7 @@ import { countTokens, LEVELS, zip, type Level } from '../../core';
 import { DEFAULT_METHOD, getMethod } from '../../methods';
 import type { PageRequest, Reply, Request } from '../shared/messages';
 import { DEFAULTS, loadSettings } from '../shared/settings';
+import { addMenu, zipSelection } from './selection';
 
 /**
  * Compresses text for the in-page button. Doing it here keeps the 1 MB tokenizer out of web pages.
@@ -31,6 +32,13 @@ chrome.runtime.onMessage.addListener((request: Request, sender, sendResponse) =>
     (error: unknown) => sendResponse({ ok: false, error: String(error) } satisfies Reply<unknown>),
   );
   return true; // The reply is sent later.
+});
+
+chrome.runtime.onInstalled.addListener(addMenu);
+chrome.contextMenus.onClicked.addListener((info, tab) => {
+  zipSelection(info, tab).catch(() => {
+    // Nothing to show it in: the popup did not open.
+  });
 });
 
 /** The keyboard shortcut. Chrome handles the keys, so no page has to be watched for them. */

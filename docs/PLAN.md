@@ -123,7 +123,7 @@ See [`src/core/types.ts`](../src/core/types.ts) for the full types.
 - No analytics, telemetry or remote logging.
 - Token counting is local. The tokenizer vocabulary (about 1 MB) is bundled with the extension and never downloaded at runtime.
 - Prompts are never stored. Settings (strength, method and the sites with a Zip button) stay on the user's device, in `chrome.storage.local`.
-- Minimal permissions. Now: `storage` for the settings, and access to `claude.ai`, `chatgpt.com` and `gemini.google.com` only, for the in-page button. Later, if needed: `activeTab` and `contextMenus`.
+- Minimal permissions: access to `claude.ai`, `chatgpt.com` and `gemini.google.com` only, for the in-page button; `contextMenus`, `activeTab` and `scripting` for "Zip selected text", which reads the selection in that tab only when the menu item is clicked; and `storage` for the settings. The selected text goes to the popup through `chrome.storage.session` (memory only) and is removed when the popup takes it.
 - The in-page button reads the message only when clicked, changes it only on "Use this" (or Enter in the panel), and never sends it. While it changes the message, and for a moment after, it keeps Enter from reaching the site. The shortcut (Alt+Z) is handled by Chrome, so no page is watched for keys. Compression runs in the extension's background worker.
 - LLM rewrite is off by default. When it's on, a clear notice says the prompt will be sent to the chosen provider.
 
@@ -155,7 +155,7 @@ See [`src/core/types.ts`](../src/core/types.ts) for the full types.
 
 - [x] In-page "Zip" button on Claude.ai, tested on the live site
 - [x] In-page "Zip" button on ChatGPT and Gemini, tested on the live sites
-- [ ] Right-click menu: "Zip selected text"
+- [x] Right-click menu: "Zip selected text" opens the popup with the selection, already zipped
 - [x] Diff view in the popup that highlights removed and changed words. Click a change to undo it
 - [x] Method 2: **Structure**. Turning paragraphs into bullets was dropped: it made 20 of 21 benchmark paragraphs longer
 - [x] Comparison view in the popup: run every method, see each saving, pick a result, and make it the default

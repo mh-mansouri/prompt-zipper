@@ -2,6 +2,7 @@ import { countTokens, zip, type Compressor, type CompressResult, type Level } fr
 import { DEFAULT_METHOD, getMethod, METHODS } from '../../methods';
 import { DiffView, savingText, tokenSummary } from '../shared/diff-view';
 import type { PageRequest, Status } from '../shared/messages';
+import { takeHandover } from '../shared/handover';
 import { DEFAULTS, loadSettings, saveSettings } from '../shared/settings';
 import { siteFor } from '../shared/sites';
 
@@ -151,6 +152,18 @@ input.addEventListener('keydown', (e) => {
     start();
   }
 });
+
+// Opened from the right-click menu: zip the selected text at once.
+takeHandover().then(
+  (text) => {
+    if (text === undefined) return;
+    input.value = text;
+    start();
+  },
+  () => {
+    // Opened the usual way, or the text could not be read. Paste it instead.
+  },
+);
 
 copyButton.addEventListener('click', async () => {
   try {

@@ -24,7 +24,7 @@
     "page": "options/index.html",
     "open_in_tab": true
   },
-  "permissions": ["storage"],
+  "permissions": ["storage", "contextMenus", "activeTab", "scripting"],
   "background": {
     "service_worker": "background.js",
     "type": "module"

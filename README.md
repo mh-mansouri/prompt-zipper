@@ -42,7 +42,8 @@ Then, in Chrome:
 1. Open `chrome://extensions` and turn on **Developer mode**.
 2. Click **Load unpacked** and select the `dist` folder.
 3. Click the Prompt Zipper icon, paste a prompt, and click **Zip**. Each method shows how much it saves; click one to see its result. Or type a message on Claude, ChatGPT or Gemini and click **Zip** above the message box (or press Alt+Z). Press Enter or click **Use this** to apply the result, and **Undo** to go back.
-4. To change the strength, the method or the sites with a **Zip** button, click **Settings** at the bottom of the popup.
+4. On any page, select text, right-click it and pick **Zip selected text**. The popup opens with it, already zipped.
+5. To change the strength, the method or the sites with a **Zip** button, click **Settings** at the bottom of the popup.
 
 ## Contributing
 
@@ -50,7 +51,13 @@ Prompt Zipper is an open project and contributions are welcome. See [CONTRIBUTIN
 
 ## Privacy
 
-The extension asks for access to claude.ai, chatgpt.com and gemini.google.com, to show a **Zip** button next to the message box, and for `storage`, to keep your settings in this browser. It has no other permissions. It reads your message only when you click **Zip** or press Alt+Z, changes it only when you click **Use this** or press Enter in the panel, and never sends it. Your prompts are not stored and do not leave your browser.
+The extension asks for:
+
+- Access to claude.ai, chatgpt.com and gemini.google.com, to show a **Zip** button next to the message box. It reads your message only when you click **Zip** or press Alt+Z, changes it only when you click **Use this** or press Enter in the panel, and never sends it.
+- `contextMenus`, `activeTab` and `scripting`, for **Zip selected text** in the right-click menu. Only when you click it, it reads the text you selected in that tab and hands it to the popup, in memory.
+- `storage`, to keep your settings in this browser.
+
+It has no other permissions. Your prompts are not stored and do not leave your browser.
 
 Prompt Zipper does not collect personal data. We may use different methods to compress/minimize prompts in order to compare, select, or merge those methods.
 

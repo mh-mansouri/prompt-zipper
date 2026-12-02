@@ -40,7 +40,7 @@ Issues are public, so remove anything private from prompts and screenshots first
 - `src/extension/options/`: the settings page. The settings and their defaults are in `src/extension/shared/settings.ts`.
 - `src/extension/content/`: the in-page button and panel.
 - `src/extension/shared/sites.ts`: the supported chat sites and where their message box is. To add a site, list it there and in `content_scripts.matches` in `manifest.json` (a test checks that the two agree).
-- `src/extension/background/`: compresses text for the in-page button.
+- `src/extension/background/`: compresses text for the in-page button, and runs the right-click menu (`selection.ts`).
 - `scripts/build.mjs`: builds all of them into `dist/`.
 - `bench/`: benchmark prompts and script. See [bench/README.md](bench/README.md).
 
