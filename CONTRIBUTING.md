@@ -62,9 +62,9 @@ Issues are public, so remove anything private from prompts and screenshots first
 
 ## Releasing
 
-1. Set the new version: `npm version 0.1.0-beta.2 --no-git-tag-version`, then the same version in `src/extension/public/manifest.json`: `version_name` as it is, and `version` with only the numbers (`0.1.0`). A test checks that they agree.
+1. Set the new version: `npm version 0.1.0-beta.3 --no-git-tag-version`, then the same version in `src/extension/public/manifest.json`: `version_name` as it is, and `version` in numbers only, with the beta number as a fourth number (`0.1.0.3`). The Chrome Web Store takes only a higher `version` with every upload, so after the 0.1.0 betas, the next stable version is 0.1.1 or higher. A test checks that the two files agree.
 2. Commit and push.
-3. Push a tag with the same version: `git tag v0.1.0-beta.2 && git push origin v0.1.0-beta.2`.
+3. Push a tag with the same version: `git tag v0.1.0-beta.3 && git push origin v0.1.0-beta.3`.
 
 The Release workflow then runs the checks, zips `dist/` and publishes the release with the notes in `.github/release-notes.md`. A version with `-` in it (beta, rc) is marked as a pre-release.
 
