@@ -180,6 +180,8 @@ A 15% median saving was a target for alpha, then beta, and was dropped as a requ
 - [x] Store listing: icon, screenshots, description. Public on the Chrome Web Store since 3 December 2026 (see [docs/store](store/README.md))
 - [ ] **Next aim 1:** raise the shortening rate. Test new methods on the benchmark and keep only those that keep every `keep.json` phrase
 - [ ] **Next aim 2:** Persian (Farsi) prompts: rules for Persian filler and wordy phrases, and right-to-left text in the diff
+- [ ] **Claude Skill, step 1: review** (target 4 December 2026). What a Prompt Zipper skill could do that Claude can't do alone (the same rules every time, the `keep.json` check, token counts), where it helps (prompts, `CLAUDE.md` and `AGENTS.md`, rule files, skill descriptions), which features to add or improve, and where the skill should live. Write the findings in `docs/research/`. The owner approves them before step 2.
+- [ ] **Claude Skill, step 2: build** (after the owner approves step 1; target 8 December 2026). `SKILL.md`, a command-line script that runs `core`, and evals taken from `bench/`.
 - [ ] Contributor guide: how to add a rule, how to add a method (with a template), how to add a benchmark prompt
 - [ ] `good first issue` labels for new contributors
 
@@ -191,6 +193,7 @@ A 15% median saving was a target for alpha, then beta, and was dropped as a requ
 - Firefox and Edge versions
 - Shareable rule packs (for example, "coding prompts" or "rule files")
 - A command-line tool and npm package built on `core`, for compressing files such as `CLAUDE.md`
+- Phones and tablets: Gboard and Samsung Keyboard have no public plug-in API. The route is an Android app that adds **Zip** to the text-selection menu (`ACTION_PROCESS_TEXT`) and replaces the selected text, so it works with any keyboard. A first test could be an installable web app that receives shared text (Web Share Target). iOS still needs checking: a custom keyboard extension is possible, but it replaces the user's keyboard.
 
 ### Ideas saved for later
 
