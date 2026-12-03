@@ -177,7 +177,9 @@ A 15% median saving was a target for alpha, then beta, and was dropped as a requ
 - [ ] Method 3: **LLM rewrite** (opt-in, uses your own key)
 - [ ] Auto-select: pick the best result based on the benchmark metrics
 - [x] Privacy policy page, as required by the Chrome Web Store ([PRIVACY.md](../PRIVACY.md))
-- [ ] Store listing: icon, screenshots, description (submitted for review on 2 December 2026; see [docs/store](store/README.md))
+- [x] Store listing: icon, screenshots, description. Public on the Chrome Web Store since 3 December 2026 (see [docs/store](store/README.md))
+- [ ] **Next aim 1:** raise the shortening rate. Test new methods on the benchmark and keep only those that keep every `keep.json` phrase
+- [ ] **Next aim 2:** Persian (Farsi) prompts: rules for Persian filler and wordy phrases, and right-to-left text in the diff
 - [ ] Contributor guide: how to add a rule, how to add a method (with a template), how to add a benchmark prompt
 - [ ] `good first issue` labels for new contributors
 
