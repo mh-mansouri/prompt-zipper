@@ -119,6 +119,8 @@ Not recommended: overwriting files without an OK, a hook that changes prompts on
 
 ## Decisions for the owner
 
+Approved by the owner on 3 December 2026: all four as recommended.
+
 | #   | Question                                                          | Recommended     |
 | --- | ----------------------------------------------------------------- | --------------- |
 | 1   | Where the skill lives                                             | A: this repo    |
