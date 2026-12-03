@@ -181,7 +181,7 @@ A 15% median saving was a target for alpha, then beta, and was dropped as a requ
 - [ ] **Next aim 1:** raise the shortening rate. Test new methods on the benchmark and keep only those that keep every `keep.json` phrase
 - [ ] **Next aim 2:** Persian (Farsi) prompts: rules for Persian filler and wordy phrases, and right-to-left text in the diff
 - [x] **Claude Skill, step 1: review** (target 4 December 2026; done 3 December, findings in [docs/research](research/2026-12-03-claude-skill-review.md)). What a Prompt Zipper skill could do that Claude can't do alone (the same rules every time, the `keep.json` check, token counts), where it helps (prompts, `CLAUDE.md` and `AGENTS.md`, rule files, skill descriptions), which features to add or improve, and where the skill should live. Write the findings in `docs/research/`. The owner approves them before step 2.
-- [ ] **Claude Skill, step 2: build** (after the owner approves step 1; target 8 December 2026). `SKILL.md`, a command-line script that runs `core`, and evals taken from `bench/`.
+- [ ] **Claude Skill, step 2: build** (after the owner approves step 1; target 8 December 2026). `SKILL.md`, a command-line script that runs `core`, and evals taken from `bench/`. Step 1's decisions were approved on 3 December; the fusion ideas F1 to F3 and the borrowed ideas B1 to B3 are part of this step (see the review).
 - [ ] Contributor guide: how to add a rule, how to add a method (with a template), how to add a benchmark prompt
 - [ ] `good first issue` labels for new contributors
 
@@ -189,6 +189,7 @@ A 15% median saving was a target for alpha, then beta, and was dropped as a requ
 
 ### After v0 (ideas)
 
+- Fusion ideas from the Claude Skill review (owner's idea, 3 December 2026; details in [docs/research](research/2026-12-03-claude-skill-review.md)): **F4** learn new local rules from AI rewrites of the bench files; **F5** a meaning test that asks the same questions of the original and the short version; **F6** offer `pz check` to caveman-compress as a PR (public post: needs the owner's typed OK at that time)
 - Method 4: token pruning with a small model running in the browser
 - Firefox and Edge versions
 - Shareable rule packs (for example, "coding prompts" or "rule files")

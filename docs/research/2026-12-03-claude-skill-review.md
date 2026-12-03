@@ -71,6 +71,31 @@ Prompt Zipper should not compete on the size of the saving. Its place is **safe 
 the same every time, each change visible, nothing overwritten without an OK. A `check` command
 (see 4) would even guard rewrites made by Claude or by other tools.
 
+### Learning from caveman-compress (owner's idea, 3 December 2026)
+
+The owner named two more uses of the closest similar skill [4]: see how Prompt Zipper must differ,
+and find how to **improve it or build a fusion** of both approaches.
+
+**Ideas to borrow** (all go into step 2; they are small and about safety):
+
+| Idea                        | In caveman-compress                                                              | For Prompt Zipper                                                                               |
+| --------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| B1. Structure checks        | After compressing, it checks headings, code blocks, URLs, file paths and bullets | Part of the rule-file protections (decision 3); add headings and bullets to the check           |
+| B2. Backup outside the repo | The original is saved outside the project before the file is overwritten         | The skill saves the original to a backup folder outside the repo before it writes               |
+| B3. Refuse secret files     | It refuses files with secret-like names and text that holds a key or token       | The script checks the file name and text for secrets first, and the skill stops if it finds any |
+| B4. Fixed sample files      | Savings are measured on 5 fixed sample files                                     | The 5 rule-file bench prompts in step 2                                                         |
+
+**Fusion ideas** (the owner's OK on 3 December 2026: F1 to F3 in step 2, F4 to F6 after v0):
+
+| #   | Idea                                    | How it works                                                                                                                                                                                                            | Size | When                                                                            |
+| --- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | ------------------------------------------------------------------------------- |
+| F1  | **Masked AI rewrite**                   | `protect()` hides code, URLs, numbers and quotes behind markers; Claude rewrites only the prose in a terse style; `restore()` puts them back and fails if any marker was touched. The AI never sees the protected parts | S    | Step 2                                                                          |
+| F2  | **Keep list first**                     | Before the rewrite, Claude lists every "never", "must", number and name in the file into a keep list; `check` confirms each one survived. This covers the meaning check that caveman-compress says it lacks             | S    | Step 2                                                                          |
+| F3  | **Rules first, AI second**              | The free local rules run first, then the AI rewrites what's left: less text for the AI, lower cost                                                                                                                      | S    | Step 2                                                                          |
+| F4  | **Learn rules from rewrites**           | Compare AI rewrites of the bench files; a cut that repeats safely becomes a new local rule, so the extension improves too, still offline                                                                                | M    | After v0                                                                        |
+| F5  | **Meaning test**                        | Ask Claude the same questions (e.g. "what must you never do?") from the original and from the short version; different answers mean meaning was lost                                                                    | M    | After v0                                                                        |
+| F6  | **Offer our check to caveman-compress** | A PR so its users can run `pz check original new`. Its licences (MIT and Apache-2.0) fit ours                                                                                                                           | S    | After v0, and only with the owner's typed OK at that time (it is a public post) |
+
 ## 4. Features to add or improve
 
 | #   | Feature                                                                                                                                                          | Why                                                                                                   | Size |
@@ -116,6 +141,8 @@ Not recommended: overwriting files without an OK, a hook that changes prompts on
 - [ ] Bench: 5 rule-file prompts with keep phrases
 - [ ] `.claude-plugin/marketplace.json` for plugin install
 - [ ] CI builds the script and fails if it is out of date
+- [ ] F1 masked AI rewrite, F2 keep list first, F3 rules first, AI second: in `SKILL.md`'s flow, using `protect()`, `restore()` and `check`
+- [ ] B1 to B3: heading and bullet checks, backup outside the repo, refuse secret files
 
 ## Decisions for the owner
 
