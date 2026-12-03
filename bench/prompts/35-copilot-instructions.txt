@@ -1,0 +1,10 @@
+# Copilot instructions
+
+We would like you to keep the following things in mind when you suggest code for this repository.
+
+- The project is a Flutter app for Android and iOS. The minimum Android version is API level 26.
+- We use Riverpod for state management. Please don't suggest Provider or Bloc.
+- All of the user-facing text has to go through the l10n files in lib/l10n/, so that it can be translated.
+- When you write widgets, try to keep each build method shorter than 50 lines if possible.
+- It would be great if you could add a golden test for every new screen.
+- Never call the network directly from a widget; use the repositories in lib/data/ instead.

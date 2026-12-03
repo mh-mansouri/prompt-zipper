@@ -54,6 +54,25 @@ function isCommaRow(line: string, offset: number, whole: string): boolean {
 }
 
 /**
+ * Length of the YAML front matter at the start of a Markdown file (as in SKILL.md), or 0. Every
+ * line inside must look like YAML, so a prompt that only starts with a "---" divider is not one.
+ */
+export function frontMatterLength(text: string): number {
+  const m = /^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?=\r?\n|$)/.exec(text);
+  if (!m) return 0;
+  const yamlLine = /^(?:[ \t]*$|[ \t]*#|[ \t]*[\w.-]+[ \t]*:|[ \t]*-[ \t]|[ \t]+\S|\p{Co})/u;
+  return (m[1] ?? '').split(/\r?\n/).every((line) => yamlLine.test(line)) ? m[0].length : 0;
+}
+
+/** Words that make a rule a rule. Emphasis on them is part of the meaning. */
+const RULE_WORD =
+  /\b(?:never|must|always|only|not|no|don't|do not|cannot|can't|important|critical|required|mandatory|forbidden)\b/i;
+
+/** File extensions that mark a word as a file name (notes.md, run.py). Short ones are left out. */
+const FILE_EXT =
+  'md|mdx|txt|json|jsonc|ya?ml|toml|ini|cfg|conf|env|lock|ts|tsx|js|jsx|mjs|cjs|py|rb|go|rs|java|kt|cs|cpp|hpp|php|sh|bash|zsh|ps1|bat|sql|html?|css|scss|xml|csv|tsv|pdf|png|jpe?g|gif|svg|ipynb|log';
+
+/**
  * Order matters: earlier patterns are masked first. A later pattern may contain an earlier
  * marker (e.g. inline code inside a quote); restore() handles that nesting.
  */
@@ -73,6 +92,17 @@ const PATTERNS: readonly Pattern[] = [
     kind: 'indented-code',
     regex: /(?<=^|\n[ \t]*\n)(?:(?: {4}|\t)(?![ \t]*(?:[-*+]|\d+[.)])[ \t])[^\n]*(?:\n|$))+/g,
   },
+  // Rule files. YAML front matter breaks if a method adds a colon, so all of it is kept.
+  {
+    kind: 'front-matter',
+    regex: /^---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?=\r?\n|$)/g,
+    when: (match, offset, whole) => offset === 0 && frontMatterLength(whole) === match.length,
+  },
+  // Heading text: links to a section (#setup) break if it changes. The "#" stays visible.
+  { kind: 'heading', regex: /(?<=^[ \t]{0,3}#{1,6}[ \t]+)\S[^\n]*/gm },
+  // Link targets and reference definitions: [text](docs/setup.md), [id]: https://...
+  { kind: 'link', regex: /\]\((?:[^()\s]|\([^()\s]*\))+(?:[ \t]+"[^"\n]*")?\)/g },
+  { kind: 'link', regex: /^[ \t]{0,3}\[[^\]\n]+\]:[ \t]*\S[^\n]*$/gm },
   // Rows of data: tab-separated, space-aligned, Markdown table, or comma-separated without spaces.
   { kind: 'data-row', regex: /^[^\n]*?\S\t[^\n]*$/gm },
   { kind: 'data-row', regex: /^[^\n]*?[^\s.!?:,] {2,}\S[^\n]*?[^\s.!?:,] {2,}\S[^\n]*$/gm },
@@ -91,6 +121,30 @@ const PATTERNS: readonly Pattern[] = [
   { kind: 'comma-list', regex: /(?<!\S)[^\s,]*(?:,[^\s,]*){2,}(?<![.!?;:,])/g },
   { kind: 'email', regex: /\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g },
   { kind: 'url', regex: /\b(?:https?:\/\/|www\.)[^\s<>"'`]*[^\s<>"'`.,;:!?)\]]/g },
+  // Imports in CLAUDE.md (@AGENTS.md, @docs/rules.md) and file paths (src/core, C:\x, ~/.claude),
+  // globs included (src/**/*.ts), so their stars are never taken for bold.
+  { kind: 'import', regex: /(?<![\w@./\\-])@(?=[\w~./\\-]*[./\\])[\w~./\\-]*[\w/]/g },
+  {
+    kind: 'path',
+    regex:
+      /(?<![\w./\\~:*-])(?:[A-Za-z]:[\\/]|~[\\/]|\.{1,2}[\\/]|[\\/])?(?:[\w.@*-]+[\\/])+[\w.@*-]*(?<!\.)/g,
+  },
+  {
+    kind: 'path',
+    regex: new RegExp(`(?<![\\w./\\\\-])\\.?[\\w-]+(?:\\.[\\w-]+)*\\.(?:${FILE_EXT})\\b`, 'gi'),
+  },
+  { kind: 'path', regex: /(?<![\w./\\-])\.[A-Za-z][\w-]*(?:\.[\w-]+)*(?=[\s.,;:!?)\]]|$)/g },
+  // Emphasis on a rule (**never**, **MUST**) and rule words in capitals (NEVER, DO NOT).
+  {
+    kind: 'emphasis',
+    regex: /\*\*[^*\n]+?\*\*|__[^_\n]+?__/g,
+    when: (match) => RULE_WORD.test(match) || /\b[A-Z]{2,}\b/.test(match),
+  },
+  {
+    kind: 'emphasis',
+    regex:
+      /\b(?:NEVER|MUST|ALWAYS|ONLY|NOT|NO|DON'T|DO NOT|CANNOT|IMPORTANT|CRITICAL|REQUIRED|MANDATORY|FORBIDDEN)\b/g,
+  },
   { kind: 'number', regex: /\b\d+(?:[.,:/-]\d+)*%?/g },
 ];
 
@@ -159,6 +213,27 @@ export function restore(masked: string, spans: readonly ProtectedSpan[]): Restor
     return { ok: false, reason: `protected span ${bad} appears ${seen[bad]} times` };
   }
   return { ok: true, text };
+}
+
+/** The indexes of the markers in a masked text, in order of appearance. */
+export function markerIndexes(masked: string): number[] {
+  return [...masked.matchAll(MARKER)].map((m) => markerIndex(m[1] ?? '', m[2] ?? ''));
+}
+
+/** Visible form of a marker, which an AI model can copy safely: [[pz:12]]. */
+export const VISIBLE_MARKER = /\[\[pz:(\d+)\]\]/g;
+
+/** Writes every marker in a masked text in its visible form. */
+export function showMarkers(masked: string): string {
+  return masked.replace(
+    MARKER,
+    (_m, high: string, low: string) => `[[pz:${markerIndex(high, low)}]]`,
+  );
+}
+
+/** Turns visible markers back into markers. */
+export function hideMarkers(text: string): string {
+  return text.replace(VISIBLE_MARKER, (_m, n: string) => marker(Number(n)));
 }
 
 /** Replaces any markers in a snippet with their text, without checks. For display only. */

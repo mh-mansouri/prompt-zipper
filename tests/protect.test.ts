@@ -77,3 +77,71 @@ describe('protect', () => {
     expect(performance.now() - start).toBeLessThan(5_000);
   });
 });
+
+describe('protect: rule files', () => {
+  const spansOf = (input: string) =>
+    protect(input).spans.map((s) => ({ kind: s.kind, text: s.text }));
+
+  it('keeps YAML front matter whole', () => {
+    const input =
+      '---\nname: my-skill\ndescription: Shortens prompts. Use it for rule files.\n---\n\nBody text.';
+    expect(spansOf(input)[0]).toEqual({
+      kind: 'front-matter',
+      text: '---\nname: my-skill\ndescription: Shortens prompts. Use it for rule files.\n---',
+    });
+  });
+
+  it('does not take a divider at the start of a prompt for front matter', () => {
+    const input = '---\nPlease help me with this.\n---\nThanks.';
+    expect(spansOf(input).some((s) => s.kind === 'front-matter')).toBe(false);
+  });
+
+  it('keeps heading text but not the # marks', () => {
+    const { masked, spans } = protect('## Getting started\nText.');
+    expect(spans).toContainEqual({ kind: 'heading', text: 'Getting started' });
+    expect(masked.startsWith('## ')).toBe(true);
+  });
+
+  it('keeps imports, link targets and file paths', () => {
+    const texts = spansOf(
+      'See @AGENTS.md and [the guide](docs/setup.md). Run scripts/check.py, edit .gitignore and C:\\Users\\me\\notes.txt, read ~/.claude/CLAUDE.md and package.json.',
+    ).map((s) => s.text);
+    expect(texts).toEqual(
+      expect.arrayContaining([
+        '@AGENTS.md',
+        '](docs/setup.md)',
+        'scripts/check.py',
+        '.gitignore',
+        'C:\\Users\\me\\notes.txt',
+        '~/.claude/CLAUDE.md',
+        'package.json',
+      ]),
+    );
+  });
+
+  it('keeps reference link definitions and globs', () => {
+    const texts = spansOf(
+      '[docs]: https://example.com/docs\nInclude src/**/*.ts but not **/dist/**.',
+    ).map((s) => s.text);
+    expect(texts).toEqual(
+      expect.arrayContaining(['[docs]: https://example.com/docs', 'src/**/*.ts', '**/dist/**']),
+    );
+  });
+
+  it('keeps emphasis on rule words and rule words in capitals', () => {
+    const texts = spansOf(
+      '**Never** push. You MUST test. **IMPORTANT:** ask. DO NOT guess. Be **brief**.',
+    ).map((s) => s.text);
+    expect(texts).toEqual(
+      expect.arrayContaining(['**Never**', 'MUST', '**IMPORTANT:**', 'DO NOT']),
+    );
+    expect(texts).not.toContain('**brief**');
+  });
+
+  it('round-trips a rule file', () => {
+    const input =
+      '---\nname: x\n---\n# Rules\n- **Never** edit @docs/a.md or src/**.\n- See [b](b.md).';
+    const { masked, spans } = protect(input);
+    expect(restore(masked, spans)).toEqual({ ok: true, text: input });
+  });
+});

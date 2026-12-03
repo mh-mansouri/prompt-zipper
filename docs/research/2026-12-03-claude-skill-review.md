@@ -133,16 +133,29 @@ Not recommended: overwriting files without an OK, a hook that changes prompts on
 
 ## 6. Step 2 checklist (target 8 December 2026)
 
-- [ ] `scripts/build-skill.mjs`: bundle `core`, the methods and the `cl100k_base` ranks into `skills/prompt-zipper/scripts/pz.mjs`
-- [ ] CLI: `zip`, `check`, `count`, `--level`, `--keep`, `--json`, exit codes 0/1/2, with tests
-- [ ] Rule-file protections (feature 3), with tests; they also apply in the extension
-- [ ] `SKILL.md` (under 500 lines) with the flow above; Claude's cuts are a numbered list the user approves
-- [ ] Evals: 3 to 5 cases taken from `bench/`, at least two of them rule files
-- [ ] Bench: 5 rule-file prompts with keep phrases
-- [ ] `.claude-plugin/marketplace.json` for plugin install
-- [ ] CI builds the script and fails if it is out of date
-- [ ] F1 masked AI rewrite, F2 keep list first, F3 rules first, AI second: in `SKILL.md`'s flow, using `protect()`, `restore()` and `check`
-- [ ] B1 to B3: heading and bullet checks, backup outside the repo, refuse secret files
+- [x] `scripts/build-skill.mjs`: bundle `core`, the methods and the `cl100k_base` ranks into `skills/prompt-zipper/scripts/pz.mjs`
+- [x] CLI: `zip`, `check`, `count`, `--level`, `--keep`, `--json`, exit codes 0/1/2, with tests
+- [x] Rule-file protections (feature 3), with tests; they also apply in the extension
+- [x] `SKILL.md` (under 500 lines) with the flow above; Claude's cuts are a numbered list the user approves
+- [x] Evals: 3 to 5 cases taken from `bench/`, at least two of them rule files (5 written in `skills/prompt-zipper/evals/evals.json`; a headless run is still to do)
+- [x] Bench: 5 rule-file prompts with keep phrases
+- [x] `.claude-plugin/marketplace.json` for plugin install
+- [x] CI builds the script and fails if it is out of date
+- [x] F1 masked AI rewrite, F2 keep list first, F3 rules first, AI second: in `SKILL.md`'s flow, using `protect()`, `restore()` and `check`
+- [x] B1 to B3: heading and bullet checks, backup outside the repo, refuse secret files
+
+### Step 2 result (3 December 2026)
+
+| Check                                                                      | Result                                                                                                                       |
+| -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Tests                                                                      | 298 pass (21 new for the command line, 7 new for rule-file protections)                                                      |
+| Benchmark, the 30 earlier prompts                                          | Unchanged: 8.9% median at Normal. The new protections cost no saving                                                         |
+| Benchmark, 35 prompts with the 5 rule files                                | 7.3% median at Normal; the rule files alone save 0.6% to 8.0%; every keep phrase survives                                    |
+| The whole flow on `31-claude-md` (rules, keep list, masked rewrite, check) | Rules alone 5.8%; with Claude's approved cuts on the masked text **27.8%**, check passed, backup written outside the project |
+| A removed path in a masked rewrite                                         | `unmask` fails and names it, unless the cut was agreed (`--allow-drop`); `check` reports it too                              |
+| A file with a key in it                                                    | Refused with exit code 2 and the line number; the key is not printed                                                         |
+| Agent Skills spec check                                                    | Passes (description 460 characters, `SKILL.md` 86 lines)                                                                     |
+| Behaviour change in the extension                                          | Bold that marks a rule (`**Never**`, `**IMPORTANT:**`) is no longer removed at Aggressive; plain bold still is               |
 
 ## Decisions for the owner
 

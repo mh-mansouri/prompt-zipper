@@ -21,6 +21,13 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run format:check
+      - name: Skill script is up to date
+        run: |
+          npm run build:skill
+          git diff --exit-code -- skills/prompt-zipper/scripts/pz.mjs || {
+            echo "::error::Run npm run build:skill and commit skills/prompt-zipper/scripts/pz.mjs"
+            exit 1
+          }
       - run: npm test
       - run: npm run build
       - name: Benchmark

@@ -1,0 +1,27 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code when working with code in this repository.
+
+## Project overview
+
+This is a web app for booking rooms in small hotels. The backend is written in Python 3.12 with FastAPI, and the frontend is written in TypeScript with React.
+
+## Commands
+
+- Install dependencies: `uv sync`
+- Run the tests: `uv run pytest -q`
+- Start the dev server: `uv run fastapi dev app/main.py`
+
+## Rules
+
+- It is important to note that you should always run the tests before you say that a task is done.
+- Please make sure to never commit the .env file or any API keys.
+- In order to keep the code readable, functions should be kept short, ideally under 40 lines.
+- Do not change files in the migrations/ folder unless I ask you to.
+- Do not add new dependencies without asking me first.
+- When you are writing new code, please follow the existing style of the file.
+- If you are not sure about something, ask me instead of guessing.
+
+## Architecture
+
+The API routes live in app/routes/, the database models live in app/models.py, and shared helpers live in app/utils/. See @docs/architecture.md for more details.

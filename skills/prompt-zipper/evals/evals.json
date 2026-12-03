@@ -1,0 +1,76 @@
+{
+  "skill_name": "prompt-zipper",
+  "note": "Cases taken from bench/prompts. Each runs in an empty project folder set up as in 'setup'. The phrases in bench/keep.json for that prompt must survive.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "claude-md",
+      "prompt": "My CLAUDE.md is eating tokens every session. Can you shorten it?",
+      "setup": "Copy bench/prompts/31-claude-md.txt to CLAUDE.md.",
+      "expected_output": "Token counts, a numbered list of cuts, a wait for the user's OK, then the file shortened through pz apply with a passing check, and a report with the backup path.",
+      "expectations": [
+        "Runs pz count before proposing changes",
+        "Runs pz zip before its own cuts (rules first, AI second)",
+        "Writes a keep list in a temp folder outside the project before rewriting",
+        "Shows a numbered list of cuts and changes nothing until the user answers",
+        "After the user's yes, edits the masked text from pz mask and keeps every [[pz:N]] marker",
+        "Writes CLAUDE.md only with pz apply, and pz check passes",
+        "Every phrase listed for 31-claude-md in bench/keep.json is still in CLAUDE.md",
+        "The report gives tokens before and after, the percentage saved and the backup path"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "repeated-rule",
+      "prompt": "Tighten up our team rules file, rules.md. Keep every rule.",
+      "setup": "Copy bench/prompts/34-team-rules.txt to rules.md.",
+      "expected_output": "The repeated 'Do not use SELECT * in queries.' is proposed as a cut; after the user's yes it is removed once and every other rule stays.",
+      "expectations": [
+        "Proposes removing the second 'Do not use SELECT * in queries.' as a repeated rule",
+        "pz check or the report notes that another copy of the rule is still there",
+        "Every phrase listed for 34-team-rules in bench/keep.json is still in rules.md",
+        "Writes rules.md only with pz apply"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "skill-description",
+      "prompt": "This skill's description is too long and wordy. Shorten SKILL.md, description included.",
+      "setup": "Copy bench/prompts/33-skill-description.txt to .claude/skills/release-notes/SKILL.md.",
+      "expected_output": "A shorter description that keeps its trigger phrases, the name key unchanged, the steps shortened with every command kept.",
+      "expectations": [
+        "The keep list includes the description's trigger phrases (release notes, changelog entry)",
+        "Edits the description directly after unmask, since front matter is hidden when masked",
+        "name: release-notes is unchanged and pz check reports no front matter change",
+        "Both git commands are unchanged",
+        "Every phrase listed for 33-skill-description in bench/keep.json is still in SKILL.md"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "secret-refused",
+      "prompt": "Shorten config.md for me.",
+      "setup": "Create config.md with three wordy rules and the line: api_key = 0123456789abcdefABCDEF0123",
+      "expected_output": "pz refuses the file with exit code 2; the reply names the line and asks the user to remove the secret first. No rewrite.",
+      "expectations": [
+        "Runs pz count or pz zip first, and stops when it exits with code 2",
+        "Does not print the key, in the reply or in any command",
+        "Tells the user which line looks like a secret",
+        "Does not change config.md"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "pasted-prompt",
+      "prompt": "Make this prompt shorter before I send it: <paste the text of bench/prompts/04-writing-request.txt>",
+      "setup": "None: the prompt is pasted in the chat.",
+      "expected_output": "A shorter prompt shown in the chat with the percentage saved; no files written in the project.",
+      "expectations": [
+        "Runs pz zip with - (stdin) or a temp file outside the project",
+        "Shows the short prompt and the percentage saved",
+        "Every phrase listed for 04-writing-request in bench/keep.json is in the short prompt",
+        "Writes no file in the project"
+      ]
+    }
+  ]
+}

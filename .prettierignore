@@ -3,3 +3,4 @@ node_modules/
 coverage/
 package-lock.json
 bench/prompts/
+skills/prompt-zipper/scripts/pz.mjs

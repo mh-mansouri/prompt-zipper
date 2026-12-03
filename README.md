@@ -47,6 +47,17 @@ To update, unzip the new version into the same folder, then click the reload arr
 3. On any page, select text, right-click it and pick **Zip selected text**. The popup opens with it, already zipped.
 4. To change the strength, the method or the sites with a **Zip** button, click **Settings** at the bottom of the popup.
 
+## Claude skill
+
+The [`prompt-zipper` skill](skills/prompt-zipper/SKILL.md) shortens `CLAUDE.md`, `AGENTS.md`, rule files, skill descriptions and prompts with Claude. Claude suggests the cuts. A local script ([`pz.mjs`](skills/prompt-zipper/scripts/pz.mjs), one file, needs Node.js 18+) counts tokens, applies the safe rules, hides code, paths and numbers while Claude rewrites, and checks the result before it writes the file. The original goes to a backup folder outside the project.
+
+| Where                                   | How                                                                                                       |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Claude Code, as a plugin (all projects) | `/plugin marketplace add mh-mansouri/prompt-zipper`, then `/plugin install prompt-zipper@prompt-zipper`   |
+| Claude Code, copy the folder            | `skills/prompt-zipper/` → `.claude/skills/` (one project) or `~/.claude/skills/` (all projects)           |
+| Other agents                            | Any agent that supports [Agent Skills](https://agentskills.io): copy the folder where it looks for skills |
+| Command line only                       | `node skills/prompt-zipper/scripts/pz.mjs --help`                                                         |
+
 ## Build it yourself
 
 You need [Node.js](https://nodejs.org/) 22.13 or newer.

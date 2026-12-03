@@ -1,0 +1,16 @@
+---
+name: release-notes
+description: This skill can be used in order to write release notes for a new version of a software project. Use it whenever the user asks you to write release notes, a changelog entry or a summary of what changed between two versions or tags.
+---
+
+# Release notes
+
+When the user asks you to write release notes, you should follow these steps:
+
+1. First of all, find the previous tag with `git describe --tags --abbrev=0`.
+2. Then list all of the commits since that tag with `git log <tag>..HEAD --oneline`.
+3. Group the commits into three sections: Added, Changed and Fixed.
+4. Write one short line for each change, in plain English.
+5. It is important that you do not include commits that only change tests or CI.
+
+Please keep the release notes under 300 words.

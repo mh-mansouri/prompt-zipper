@@ -1,0 +1,14 @@
+You are an expert in Go and PostgreSQL, and you are helping our team to maintain a payments service.
+
+General rules:
+- Always handle errors explicitly. Do not ignore an error with _ unless there is a comment that explains why.
+- Make sure that you use context.Context as the first argument of every function that does I/O.
+- You should always write table-driven tests for new functions.
+- Do not log card numbers, CVV codes or full names of customers.
+- Amounts are stored as integers in cents, never as floats.
+
+Database rules:
+- Every change to the schema needs a new migration file in db/migrations/.
+- Do not use SELECT * in queries.
+- Queries that run inside a transaction must use the tx object, not the db object.
+- Do not use SELECT * in queries.

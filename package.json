@@ -18,7 +18,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "bench": "tsx bench/run.ts",
-    "check": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run build && npm run bench"
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run build:skill && npm test && npm run build && npm run bench",
+    "build:skill": "node scripts/build-skill.mjs"
   },
   "dependencies": {
     "js-tiktoken": "^1.0.21"

@@ -38,7 +38,7 @@ const EXAMPLES: [source: string, level: Level, input: string, expected: string][
     '- Never push to main.\n- Write tests\n- never push to main',
     '- Never push to main.\n- Write tests',
   ],
-  ['structure/bold', 'aggressive', '**Important:** be **brief**.', 'Important: be brief.'],
+  ['structure/bold', 'aggressive', '**Note:** be **brief**.', 'Note: be brief.'],
   ['structure/divider', 'aggressive', 'One.\n\n---\n\n## Two', 'One.\n\n## Two'],
 ];
 

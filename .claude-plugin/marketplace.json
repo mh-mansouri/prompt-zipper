@@ -1,0 +1,12 @@
+{
+  "name": "prompt-zipper",
+  "description": "Prompt Zipper: shorten prompts and rule files without losing their meaning.",
+  "owner": { "name": "mh-mansouri" },
+  "plugins": [
+    {
+      "name": "prompt-zipper",
+      "source": "./",
+      "description": "prompt-zipper skill: count tokens, apply safe rules, rewrite with code, paths and numbers hidden, and check the result before writing. For CLAUDE.md, AGENTS.md, rule files, skill descriptions and prompts. Runs offline with Node.js."
+    }
+  ]
+}
