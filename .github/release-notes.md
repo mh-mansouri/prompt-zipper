@@ -1,3 +1,8 @@
+## New in this release
+
+- **Rule files stay intact:** front matter, headings, `@imports`, link targets, file paths and globs are never changed, and bold or capitals on rule words (**Never**, MUST) are kept.
+- **Claude skill:** shorten `CLAUDE.md`, `AGENTS.md`, rule files and prompts with Claude, checked by the same engine. See the [README](https://github.com/mh-mansouri/prompt-zipper#claude-skill).
+
 ## Install
 
 1. Download **prompt-zipper-VERSION.zip** below and unzip it into a folder you will keep. Chrome loads the extension from that folder.
