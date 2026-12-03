@@ -2,7 +2,7 @@
 
 A Chrome extension that shortens your prompts without losing their meaning, so they use fewer tokens.
 
-> **Status:** Beta. [Install it](#install-the-beta) and tell us what you find. See the full [plan](docs/PLAN.md).
+> **Status:** Beta, now on the [Chrome Web Store](https://chromewebstore.google.com/detail/prompt-zipper/mnfejhkpacnipaejbpchcenbigefefnh). [Install it](#install) and tell us what you find. See the full [plan](docs/PLAN.md).
 
 ## Why
 
@@ -28,7 +28,11 @@ Compression runs locally in your browser by default. Token counts are local too:
 
 Details: [docs/PLAN.md](docs/PLAN.md)
 
-## Install the beta
+## Install
+
+Add Prompt Zipper from the [Chrome Web Store](https://chromewebstore.google.com/detail/prompt-zipper/mnfejhkpacnipaejbpchcenbigefefnh). Chrome keeps it up to date.
+
+To try a build that isn't in the store yet, install it by hand:
 
 1. Download `prompt-zipper-<version>.zip` from the [latest release](https://github.com/mh-mansouri/prompt-zipper/releases) and unzip it into a folder you will keep. Chrome loads the extension from that folder.
 2. Open `chrome://extensions` and turn on **Developer mode**.
