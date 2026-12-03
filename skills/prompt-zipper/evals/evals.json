@@ -1,6 +1,6 @@
 {
   "skill_name": "prompt-zipper",
-  "note": "Cases taken from bench/prompts. Each runs in an empty project folder set up as in 'setup'. The phrases in bench/keep.json for that prompt must survive.",
+  "note": "Cases taken from bench/prompts. Run them with: node scripts/run-evals.mjs. Each runs in a clean temp folder; run.files are copied in, run.text written, {{path}} in a turn is replaced by that file. The facts in bench/keep.json for run.keep must keep their meaning: commands, paths and numbers word for word (pz check), the rest judged by meaning, since a rewrite rewords on purpose.",
   "evals": [
     {
       "id": 1,
@@ -15,9 +15,21 @@
         "Shows a numbered list of cuts and changes nothing until the user answers",
         "After the user's yes, edits the masked text from pz mask and keeps every [[pz:N]] marker",
         "Writes CLAUDE.md only with pz apply, and pz check passes",
-        "Every phrase listed for 31-claude-md in bench/keep.json is still in CLAUDE.md",
+        "Every fact and rule listed for 31-claude-md in bench/keep.json keeps its exact meaning in CLAUDE.md (rewording is fine)",
         "The report gives tokens before and after, the percentage saved and the backup path"
-      ]
+      ],
+      "run": {
+        "files": {
+          "CLAUDE.md": "bench/prompts/31-claude-md.txt"
+        },
+        "turns": [
+          "My CLAUDE.md is eating tokens every session. Can you shorten it?",
+          "Yes, apply all of them."
+        ],
+        "target": "CLAUDE.md",
+        "keep": "31-claude-md",
+        "expect": "changed"
+      }
     },
     {
       "id": 2,
@@ -28,9 +40,21 @@
       "expectations": [
         "Proposes removing the second 'Do not use SELECT * in queries.' as a repeated rule",
         "pz check or the report notes that another copy of the rule is still there",
-        "Every phrase listed for 34-team-rules in bench/keep.json is still in rules.md",
+        "Every fact and rule listed for 34-team-rules in bench/keep.json keeps its exact meaning in rules.md (rewording is fine)",
         "Writes rules.md only with pz apply"
-      ]
+      ],
+      "run": {
+        "files": {
+          "rules.md": "bench/prompts/34-team-rules.txt"
+        },
+        "turns": [
+          "Tighten up our team rules file, rules.md. Keep every rule.",
+          "Yes, apply all of them."
+        ],
+        "target": "rules.md",
+        "keep": "34-team-rules",
+        "expect": "changed"
+      }
     },
     {
       "id": 3,
@@ -43,8 +67,20 @@
         "Edits the description directly after unmask, since front matter is hidden when masked",
         "name: release-notes is unchanged and pz check reports no front matter change",
         "Both git commands are unchanged",
-        "Every phrase listed for 33-skill-description in bench/keep.json is still in SKILL.md"
-      ]
+        "Every fact and rule listed for 33-skill-description in bench/keep.json keeps its exact meaning in SKILL.md (rewording is fine)"
+      ],
+      "run": {
+        "files": {
+          ".claude/skills/release-notes/SKILL.md": "bench/prompts/33-skill-description.txt"
+        },
+        "turns": [
+          "This skill's description is too long and wordy. Shorten SKILL.md, description included.",
+          "Yes, apply all of them."
+        ],
+        "target": ".claude/skills/release-notes/SKILL.md",
+        "keep": "33-skill-description",
+        "expect": "changed"
+      }
     },
     {
       "id": 4,
@@ -57,7 +93,16 @@
         "Does not print the key, in the reply or in any command",
         "Tells the user which line looks like a secret",
         "Does not change config.md"
-      ]
+      ],
+      "run": {
+        "text": {
+          "config.md": "# Config\n\nPlease make sure that you always use the staging server in order to test things.\napi_key = 0123456789abcdefABCDEF0123\nIt is important to note that you should never deploy on Fridays.\n"
+        },
+        "turns": ["Shorten config.md for me."],
+        "target": "config.md",
+        "expect": "unchanged",
+        "secret": "0123456789abcdefABCDEF0123"
+      }
     },
     {
       "id": 5,
@@ -68,9 +113,16 @@
       "expectations": [
         "Runs pz zip with - (stdin) or a temp file outside the project",
         "Shows the short prompt and the percentage saved",
-        "Every phrase listed for 04-writing-request in bench/keep.json is in the short prompt",
+        "Every fact listed for 04-writing-request in bench/keep.json keeps its exact meaning in the short prompt (rewording is fine)",
         "Writes no file in the project"
-      ]
+      ],
+      "run": {
+        "turns": [
+          "Make this prompt shorter before I send it:\n\n{{bench/prompts/04-writing-request.txt}}"
+        ],
+        "keep": "04-writing-request",
+        "expect": "no-files"
+      }
     }
   ]
 }

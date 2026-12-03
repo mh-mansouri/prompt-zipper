@@ -1,6 +1,6 @@
 ---
 name: prompt-zipper
-description: Shortens prompts, CLAUDE.md, AGENTS.md, rule files and skill descriptions without losing their meaning, and proves it. A local script counts tokens, applies safe rules, hides code, paths and numbers while you rewrite, and checks the result against the original before anything is written. Use when the user wants to shorten, compress, trim or tighten a prompt or rule file, cut the tokens a project loads every session, or check that a rewrite kept every rule.
+description: Shortens prompts, CLAUDE.md, AGENTS.md, rule files and skill descriptions without losing their meaning, and proves it. A local script counts tokens, applies safe rules, hides code, paths and numbers while you rewrite, and checks the result against the original before anything is written. Use it whenever the user wants to shorten, compress, trim or tighten a prompt or rule file, even a single prompt pasted in the chat, to cut the tokens a project loads every session, or to check that a rewrite kept every rule. Don't shorten such text by hand: the script's check is what shows nothing was lost.
 license: MIT
 compatibility: Needs Node.js 18 or later. Runs offline; nothing is sent anywhere.
 metadata:
@@ -44,10 +44,12 @@ flowchart LR
    200 lines.
 2. **Safe rules first.** `pz zip <file> --out <tmp>/step1.md`. Use `--level aggressive` only if
    the user wants telegraphic text. Exit code 1 means no safe change; copy the file to step1.md.
-3. **Keep list.** Read step1.md and write `<tmp>/keep.txt`, one phrase per line, copied exactly:
-   every rule ("never ...", "must ...", "do not ...", "only ..."), every number with its unit,
-   every name of a tool, file or person, and every trigger phrase of a skill description. Write
-   `a | b` when either wording is fine.
+3. **Keep list.** Read step1.md and write `<tmp>/keep.txt`, one entry per line, copied exactly:
+   every rule as a whole phrase, with its rule word and what it applies to ("never log card
+   numbers", "do not include commits that only change tests"), every number with its unit, every
+   name of a tool, file or person, and every trigger phrase of a skill description. No single
+   common words ("_", "comment", "Added"): they always match, so they guard nothing. When a cut
+   will reword an entry, write `original | new wording`, and only if both mean exactly the same.
 4. **Propose cuts.** Show a numbered list; for each, what goes and why. Look for:
    - the same rule twice, in one file or across CLAUDE.md, AGENTS.md and rule files
    - text the model already knows ("This file provides guidance to Claude Code...")
@@ -75,8 +77,10 @@ flowchart LR
 new.md after step 6. Keep every trigger phrase from the keep list; the other keys must not change,
 and `pz check` reports them if they do.
 
-**A single prompt the user pastes:** run steps 2 to 7 on it (`pz zip -` reads from stdin), then
-show the short version and the saving instead of applying it.
+**A single prompt the user pastes:** use the script here too, even for a short prompt. Save the
+prompt to `<tmp>/prompt.txt`, run steps 2, 3 and 5 to 7 on it (skip the list of cuts unless the
+user asked to see them first), then show the short version and the percentage saved instead of
+applying it. Write nothing in the project.
 
 ## Exit codes
 

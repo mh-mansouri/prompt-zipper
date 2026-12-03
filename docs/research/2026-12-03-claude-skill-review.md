@@ -137,7 +137,7 @@ Not recommended: overwriting files without an OK, a hook that changes prompts on
 - [x] CLI: `zip`, `check`, `count`, `--level`, `--keep`, `--json`, exit codes 0/1/2, with tests
 - [x] Rule-file protections (feature 3), with tests; they also apply in the extension
 - [x] `SKILL.md` (under 500 lines) with the flow above; Claude's cuts are a numbered list the user approves
-- [x] Evals: 3 to 5 cases taken from `bench/`, at least two of them rule files (5 written in `skills/prompt-zipper/evals/evals.json`; a headless run is still to do)
+- [x] Evals: 3 to 5 cases taken from `bench/`, at least two of them rule files (5 in `skills/prompt-zipper/evals/evals.json`, run with `node scripts/run-evals.mjs`: 5/5 pass on 3 December, see `evals/results.md`)
 - [x] Bench: 5 rule-file prompts with keep phrases
 - [x] `.claude-plugin/marketplace.json` for plugin install
 - [x] CI builds the script and fails if it is out of date
