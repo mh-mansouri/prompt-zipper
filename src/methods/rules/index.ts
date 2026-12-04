@@ -11,11 +11,16 @@ const MARKER_END = '\uE001';
 /** A list bullet, heading, block quote, or a number (which is masked) followed by "." or ")". */
 const LIST_PREFIX = /^[ \t]*(?:[-*+>]|#{1,6}|\uE000..\uE001[.)])[ \t]+$/;
 const ABBREVIATION = /\b(?:e\.g|i\.e|etc|vs|approx|no|fig)\.\s+$/i;
+/**
+ * A Persian "please" that opens the sentence ("لطفاً در صورتی که ..."). The sentence still starts
+ * before it, as the "please" rule only removes it at a higher level.
+ */
+const POLITE_LEAD = /(?<![\p{L}\p{M}‌])(?:لطف(?:اً|ًا|ا|ن)|خواهش(?:اً|ًا|ا))[ \t]*،?[ \t]+$/u;
 
 /** True if `offset` is at the start of the text, a sentence, a paragraph or a list item. */
 function isSentenceStart(text: string, offset: number): boolean {
   const lineStart = text.lastIndexOf('\n', offset - 1) + 1;
-  const prefix = text.slice(lineStart, offset);
+  const prefix = text.slice(lineStart, offset).replace(POLITE_LEAD, '');
   if (LIST_PREFIX.test(prefix)) return true;
 
   if (prefix.trim() === '') {
@@ -26,11 +31,12 @@ function isSentenceStart(text: string, offset: number): boolean {
     return (
       prev === '' ||
       /^[ \t]*#{1,6}[ \t]/.test(prev) ||
-      /[.!?:]$/.test(prev) ||
+      /[.!?:؟]$/.test(prev) ||
       prev.endsWith(MARKER_END)
     );
   }
-  return /[.!?]["'”’)\]]?[ \t]+$/.test(prefix) && !ABBREVIATION.test(prefix);
+  // "؟" is the Persian question mark, "»" the Persian closing quote.
+  return /[.!?؟]["'”’»)\]]?[ \t]+$/.test(prefix) && !ABBREVIATION.test(prefix);
 }
 
 function applyRule(text: string, rule: Rule, changes: Change[]): string {

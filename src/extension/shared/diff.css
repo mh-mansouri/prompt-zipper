@@ -9,6 +9,9 @@
     monospace;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  /* With dir="auto", each line is laid out right to left or left to right by its own text. */
+  unicode-bidi: plaintext;
+  text-align: start;
   border: 1px solid var(--border);
   border-radius: 8px;
 }

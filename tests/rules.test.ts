@@ -104,6 +104,82 @@ const EXAMPLES: Example[] = [
   ['wordy/in-order-to', 'Run it in  order to test.', 'Run it to test.'],
   ['space/before-comma', 'Hello , world', 'Hello, world'],
   ['space/blank-lines', 'A\n\n\n\nB', 'A\n\nB'],
+  ['space/before-comma', 'سلام ، دنیا', 'سلام، دنیا'],
+
+  // Persian: light
+  [
+    'fa/wordy/in-order-to',
+    'به منظور بهبود سرعت، کد را بازنویسی کن.',
+    'برای بهبود سرعت، کد را بازنویسی کن.',
+  ],
+  [
+    'fa/wordy/because',
+    'برنامه به دلیل اینکه حافظه کم است کند شد.',
+    'برنامه چون حافظه کم است کند شد.',
+  ],
+  // Arabic yeh and kaf, as some keyboards type them
+  ['fa/wordy/because', 'به دليل اينكه كند است، آن را بهينه كن.', 'چون كند است، آن را بهينه كن.'],
+  [
+    'fa/wordy/although',
+    'علی‌رغم اینکه تست‌ها رد شدند، گزارش بده.',
+    'با اینکه تست‌ها رد شدند، گزارش بده.',
+  ],
+  ['fa/wordy/now', 'در حال حاضر از MySQL استفاده می‌کنیم.', 'اکنون از MySQL استفاده می‌کنیم.'],
+  [
+    'fa/wordy/except',
+    'همه فایل‌ها را به استثنای لاگ‌ها نگه دار.',
+    'همه فایل‌ها را به جز لاگ‌ها نگه دار.',
+  ],
+  ['fa/wordy/many', 'تعداد زیادی از کاربران خطا می‌بینند.', 'بسیاری از کاربران خطا می‌بینند.'],
+  ['fa/wordy/daily', 'گزارش را به صورت روزانه بفرست.', 'گزارش را روزانه بفرست.'],
+  ['fa/wordy/is', 'این تابع کند می‌باشد.', 'این تابع کند است.'],
+  // Typed without the half-space
+  ['fa/wordy/are', 'این فایل‌ها قدیمی میباشند.', 'این فایل‌ها قدیمی هستند.'],
+  ['fa/wordy/is-not', 'این روش امن نمی‌باشد.', 'این روش امن نیست.'],
+  ['fa/wordy/are-not', 'داده‌ها کامل نمی باشند.', 'داده‌ها کامل نیستند.'],
+  // "Please" first: the sentence still starts before it
+  ['fa/wordy/if', 'لطفاً در صورتی که فایل نبود، خطا بده.', 'لطفاً اگر فایل نبود، خطا بده.'],
+  ['fa/wordy/if', 'در صورتی که فایل نبود، خطا بده.', 'اگر فایل نبود، خطا بده.'],
+  [
+    'fa/wordy/if',
+    'کد را اجرا کن. درصورتیکه خطا داد، لاگ را بفرست.',
+    'کد را اجرا کن. اگر خطا داد، لاگ را بفرست.',
+  ],
+  [
+    'fa/wordy/if',
+    'چرا کند است؟ در صورتی که حافظه کم است، بگو.',
+    'چرا کند است؟ اگر حافظه کم است، بگو.',
+  ],
+  ['fa/wordy/if', '۱. در صورتی که خطا داد، لاگ بفرست.', '۱. اگر خطا داد، لاگ بفرست.'],
+  [
+    'fa/wordy/for-example',
+    'به عنوان مثال، کاربر وارد سایت می‌شود.',
+    'مثلاً، کاربر وارد سایت می‌شود.',
+  ],
+
+  // Persian: normal
+  ['fa/polite/i-want-you-to', 'از شما می‌خواهم که یک خلاصه بنویسید.', 'یک خلاصه بنویسید.'],
+  ['fa/polite/i-want-you-to', 'ازت میخوام یه ایمیل بنویسی.', 'یه ایمیل بنویسی.'],
+  [
+    'fa/polite/grateful-if',
+    'ممنون می‌شوم اگر بتوانید این متن را ترجمه کنید.',
+    'این متن را ترجمه کنید.',
+  ],
+  ['fa/polite/no-trouble', 'بی‌زحمت این کد را بررسی کن.', 'این کد را بررسی کن.'],
+  ['fa/polite/i-beg', 'خواهش می‌کنم کد را مرور کن.', 'کد را مرور کن.'],
+  ['fa/polite/please', 'لطفاً یک خلاصه کوتاه بنویس.', 'یک خلاصه کوتاه بنویس.'],
+  ['fa/polite/please', 'این متن را لطفا ترجمه کن.', 'این متن را ترجمه کن.'],
+  ['fa/polite/please-end', 'این متن را ترجمه کن، لطفاً.', 'این متن را ترجمه کن.'],
+  ['fa/polite/thanks-at-the-end', 'کد را بررسی کن. پیشاپیش ممنون!', 'کد را بررسی کن.'],
+  ['fa/polite/thanks-at-the-end', 'کد را بررسی کن\nبا تشکر', 'کد را بررسی کن'],
+  ['fa/filler/worth-noting', 'لازم به ذکر است که سرور کند است.', 'سرور کند است.'],
+  ['fa/filler/note-that', 'توجه داشته باشید که فایل بزرگ است.', 'فایل بزرگ است.'],
+  ['fa/filler/as-mentioned', 'همان‌طور که قبلاً گفتم، تست بنویس.', 'تست بنویس.'],
+  ['fa/filler/sentence-adverb', 'در واقع، کد کار نمی‌کند.', 'کد کار نمی‌کند.'],
+
+  // Persian: aggressive
+  ['fa/hedge/i-think-that', 'فکر می‌کنم که کلید منقضی شده است.', 'شاید کلید منقضی شده است.'],
+  ['fa/hedge/in-my-opinion', 'به نظر من، این روش بهتر است.', 'این روش بهتر است.'],
 ];
 
 const ALL = [...RULES, ...CLEANUP];
@@ -195,6 +271,24 @@ const UNCHANGED: [name: string, level: Level, input: string][] = [
   ],
   ['"a" as a name', 'aggressive', 'Take option a or let a be zero.'],
   ['normal rules are off at light', 'light', 'Please write a very short haiku.'],
+
+  // Persian phrases that carry meaning
+  ['"در صورتی که" mid-sentence = whereas', 'normal', 'او رفت، در صورتی که من ماندم.'],
+  ['"به عنوان مثال" = as an example', 'normal', 'این جمله را به عنوان مثال استفاده کن.'],
+  ['"به منظور من" = my meaning', 'light', 'به منظور من پی ببر.'],
+  ['"به خاطر اینکه" can mean "so that"', 'light', 'به خاطر اینکه دیر نرسیم، زود برو.'],
+  ['"با توجه به اینکه" is a condition', 'normal', 'با توجه به اینکه کاربر وارد نشده، خطا بده.'],
+  ['"در حال حاضر خود" = its present state', 'light', 'متن را در حال حاضر خود نگه دار.'],
+  ['"تعداد زیادی" without "از"', 'light', 'تعداد زیادی فایل داریم.'],
+  ['"بی‌زحمت" mid-sentence = effortless', 'normal', 'یک روش بی‌زحمت پیشنهاد بده.'],
+  ['"می‌خواهم" is the user\'s own goal', 'normal', 'می‌خواهم یک وب‌سایت بسازم.'],
+  ['"ممنون" as text after a colon', 'normal', 'یک پیام کوتاه با این متن بنویس:\nممنون'],
+  ['"به نظرم می‌رسد" is a verb', 'aggressive', 'به نظرم می‌رسد که کد درست است.'],
+  ['"خیلی" is kept: "not very good"', 'aggressive', 'این کد خیلی خوب نیست.'],
+  ['"خیلی از" = many of', 'aggressive', 'خیلی از کاربران راضی هستند.'],
+  ['"لطفاً" inside «quotes»', 'aggressive', 'دقیقاً بنویس «لطفاً صبر کنید».'],
+  ['"نمی‌باشد" is not cut out of a longer word', 'light', 'این را بنمی‌باشد بنویس.'],
+  ['Persian rules are off at light', 'light', 'لطفاً یک خلاصه بنویس.'],
 ];
 
 describe('rules: meaning is kept', () => {
@@ -245,6 +339,20 @@ describe('rules: meaning is kept', () => {
   it('capitalizes the new first word of a list item, but not mid-sentence', async () => {
     const r = await run('- Please add tests.\n1. Kindly update docs.', 'normal');
     expect(r.output).toBe('- Add tests.\n1. Update docs.');
+  });
+
+  it('keeps Persian numbers and bold Persian rule words', async () => {
+    const input = 'لطفاً **هرگز** فایل را حذف نکن و ۱۲٬۵۰۰ ردیف و ۱۰٪ را نگه دار.';
+    const r = await run(input, 'aggressive');
+    expect(r.output).toBe('**هرگز** فایل را حذف نکن و ۱۲٬۵۰۰ ردیف و ۱۰٪ را نگه دار.');
+  });
+
+  it('shortens a mixed Persian and English prompt', async () => {
+    const r = await run(
+      'Please review `app.py` in order to find bugs.\nلطفاً به منظور تست، فایل `app.py` را اجرا کن.',
+      'normal',
+    );
+    expect(r.output).toBe('Review `app.py` to find bugs.\nبرای تست، فایل `app.py` را اجرا کن.');
   });
 
   it('gives the same result when run twice', async () => {

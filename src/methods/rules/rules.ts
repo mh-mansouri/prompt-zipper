@@ -1,7 +1,8 @@
 import type { Level } from '../../core/types';
+import { FA_FILLER, FA_TELEGRAPHIC, FA_WORDY } from './persian';
 
 /**
- * A find-and-replace rule for English prompts.
+ * A find-and-replace rule. English rules are here; Persian (Farsi) rules are in persian.ts.
  *
  * - `find` must use the `g` flag. Add `i` to match any case. The method keeps the original
  *   capitalization ("In order to" -> "To").
@@ -205,16 +206,17 @@ const COLLAPSE: RuleBody = { id: 'space/collapse', find: /(?<=\S) {2,}(?=\S)/g, 
 const TIDY: RuleBody[] = [
   { id: 'space/trailing', find: /(?<=\S) +$/gm, replace: '' },
   COLLAPSE,
-  { id: 'space/before-comma', find: /(?<=\S) +(?=,(?:\s|$))/g, replace: '' },
+  // The Persian comma "،" too.
+  { id: 'space/before-comma', find: /(?<=\S) +(?=[,،](?:\s|$))/g, replace: '' },
   { id: 'space/blank-lines', find: /\n{3,}/g, replace: '\n\n' },
 ];
 
 const at = (level: Level, rules: RuleBody[]): Rule[] => rules.map((r) => ({ ...r, level }));
 
 export const RULES: Rule[] = [
-  ...at('light', WORDY),
-  ...at('normal', FILLER),
-  ...at('aggressive', TELEGRAPHIC),
+  ...at('light', [...WORDY, ...FA_WORDY]),
+  ...at('normal', [...FILLER, ...FA_FILLER]),
+  ...at('aggressive', [...TELEGRAPHIC, ...FA_TELEGRAPHIC]),
 ];
 export const CLEANUP: Rule[] = at('light', TIDY);
 /** Applied first, at every level, so phrases match with extra spaces too ("I  would like you to"). */

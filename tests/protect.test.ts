@@ -138,6 +138,18 @@ describe('protect: rule files', () => {
     expect(texts).not.toContain('**brief**');
   });
 
+  it('keeps emphasis on Persian rule words, and Persian numbers', () => {
+    const texts = spansOf(
+      '**هرگز** حذف نکن. **فقط** فایل‌های **جديد** را با **نبايد** بخوان. **کوتاه** بنویس. ۱۲٬۵۰۰ و ۲٫۵٪',
+    ).map((s) => s.text);
+    // Arabic yeh in "نبايد" too
+    expect(texts).toEqual(
+      expect.arrayContaining(['**هرگز**', '**فقط**', '**نبايد**', '۱۲٬۵۰۰', '۲٫۵٪']),
+    );
+    expect(texts).not.toContain('**کوتاه**');
+    expect(texts).not.toContain('**جديد**');
+  });
+
   it('round-trips a rule file', () => {
     const input =
       '---\nname: x\n---\n# Rules\n- **Never** edit @docs/a.md or src/**.\n- See [b](b.md).';

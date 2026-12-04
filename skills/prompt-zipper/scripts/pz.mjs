@@ -92,6 +92,11 @@ function frontMatterLength(text) {
 /** Words that make a rule a rule. Emphasis on them is part of the meaning. */
 var RULE_WORD = /\b(?:never|must|always|only|not|no|don't|do not|cannot|can't|important|critical|required|mandatory|forbidden)\b/i;
 /**
+* The same in Persian: never, must (not), only, surely, always, forbidden, required, important, and
+* "don't do / write / give". \b only knows A to Z, so the word edges are written out.
+*/
+var FA_RULE_WORD = /(?<![\p{L}\p{M}‌])(?:هرگز|ن?با[یيى]د|فقط|حتماً|حتما|هم[یيى]شه|ممنوع|الزام[یيى]|ضرور[یيى]|مهم|ن(?:[کك]ن|[کك]ن[یيى]د|نو[یيى]س|نو[یيى]س[یيى]د|ده|ده[یيى]د))(?![\p{L}\p{M}‌])/u;
+/**
 * Order matters: earlier patterns are masked first. A later pattern may contain an earlier
 * marker (e.g. inline code inside a quote); restore() handles that nesting.
 */
@@ -201,7 +206,7 @@ var PATTERNS = [
 	{
 		kind: "emphasis",
 		regex: /\*\*[^*\n]+?\*\*|__[^_\n]+?__/g,
-		when: (match) => RULE_WORD.test(match) || /\b[A-Z]{2,}\b/.test(match)
+		when: (match) => RULE_WORD.test(match) || FA_RULE_WORD.test(match) || /\b[A-Z]{2,}\b/.test(match)
 	},
 	{
 		kind: "emphasis",
@@ -210,6 +215,10 @@ var PATTERNS = [
 	{
 		kind: "number",
 		regex: /\b\d+(?:[.,:/-]\d+)*%?/g
+	},
+	{
+		kind: "number",
+		regex: /(?<![\p{L}\p{N}])[۰-۹٠-٩]+(?:[.,:/٫٬-][۰-۹٠-٩]+)*[%٪]?/gu
 	}
 ];
 function marker(index) {
@@ -726,6 +735,104 @@ async function zip(input, method, opts) {
 		intact: true
 	};
 }
+// src/methods/rules/persian.ts
+/**
+* Rules for Persian (Farsi) prompts. Why each phrase is safe, and the sources:
+* docs/research/2026-12-04-persian-rules.md. The rules in rules.ts explain the fields.
+*
+* Writing a phrase here:
+* - "~" means a half-space (ZWNJ), a space or nothing, because people type "می‌خواهم",
+*   "می خواهم" and "میخواهم".
+* - ی and ک also match the Arabic letters ي, ى and ك that some keyboards type.
+* - JavaScript's \b only knows the letters A to Z, so word edges are written out (START, END).
+* - Persian has no capital letters, so nothing is capitalized after a removal.
+*/
+/** Letters, marks (the tanween in "لطفاً", the kasra), digits and the half-space are word parts. */
+var WORD = "\\p{L}\\p{M}\\p{N}\\u200C";
+var START = `(?<![${WORD}])`;
+var END = `(?![${WORD}])`;
+var SP$1 = "[ \\t]+";
+var LETTERS = {
+	ی: "[یيى]",
+	ک: "[کك]",
+	"~": "[\\u200C ]?"
+};
+/** A Persian phrase as a regex source, with the notes above applied. */
+function fa(source) {
+	return source.replace(/[یک~]/g, (c) => LETTERS[c] ?? c);
+}
+var re = (source, flags = "gu") => new RegExp(source, flags);
+function phrase$1(id, source, replace) {
+	return {
+		id,
+		find: re(`${START}(?:${fa(source)})${END}`),
+		replace
+	};
+}
+/** Removes a phrase that opens a sentence, plus the space after it, or replaces it. */
+function opener$1(id, source, replace = "") {
+	const tail = replace === "" ? SP$1 : END;
+	return {
+		id,
+		find: re(`${START}(?:${fa(source)})${tail}`),
+		replace,
+		startOnly: true
+	};
+}
+/** Exact equivalents: same meaning, fewer words. Safe at every level. */
+var FA_WORDY = [
+	phrase$1("fa/wordy/in-order-to", `به منظور\\u0650?(?! (?:من|تو|او|ما|شما|آن~ها|ایشان|وی|کاربر)${END})`, "برای"),
+	phrase$1("fa/wordy/because", "به (?:دلیل|علت|سبب) (?:این~که|آن~که)", "چون"),
+	phrase$1("fa/wordy/although", "(?:علی~رغم|به رغم|با وجود) (?:این~که|آن~که)", "با اینکه"),
+	phrase$1("fa/wordy/now", `در حال\\u0650? حاضر(?! (?:خود|خودش|آن|این)${END})`, "اکنون"),
+	phrase$1("fa/wordy/except", "به استثنای", "به جز"),
+	phrase$1("fa/wordy/many", `تعداد زیادی(?= از${END})`, "بسیاری"),
+	{
+		id: "fa/wordy/daily",
+		find: re(`${START}${fa("به (?:صورت|طور) ")}(?=${fa("(?:روزانه|هفتگی|ماهانه|سالانه)")}${END})`),
+		replace: ""
+	},
+	phrase$1("fa/wordy/is", "می~باشد", "است"),
+	phrase$1("fa/wordy/are", "می~باشند", "هستند"),
+	phrase$1("fa/wordy/is-not", "نمی~باشد", "نیست"),
+	phrase$1("fa/wordy/are-not", "نمی~باشند", "نیستند"),
+	opener$1("fa/wordy/if", "در~صورتی~که", "اگر"),
+	opener$1("fa/wordy/for-example", "(?:به عنوان|برای|به طور) مثال", "مثلاً")
+];
+/** "Please", with and without the tanween, and the common spelling "لطفن". */
+var PLEASE = fa("لطف(?:اً|ًا|ا|ن)|خواهش(?:اً|ًا|ا)");
+var THANKS = fa("(?:(?:خیلی|بسیار|پیشاپیش|از قبل) )?(?:از (?:شما|تو|کمک شما|لطف شما|همکاری شما) )?(?:ممنونم|ممنون|متشکرم|متشکر|سپاسگزارم|مرسی|سپاس)(?: از (?:شما|تو|کمکتون|کمکت|کمک شما|لطفتون|لطفت|لطف شما|همکاری شما))?|با (?:تشکر|سپاس)(?: (?:فراوان|از شما))?");
+/** Politeness and filler: no instruction is lost, only tone. */
+var FA_FILLER = [
+	opener$1("fa/polite/i-want-you-to", "(?:از (?:شما|تو)|ازت(?:ون)?) (?:می~خواهم|می~خوام|(?:خواهش|تقاضا|درخواست) می~کنم|(?:تقاضا|درخواست) دارم)(?: که)?"),
+	opener$1("fa/polite/grateful-if", "(?:(?:خیلی|بسیار) )?(?:ممنون|متشکر|سپاسگزار|خوشحال) (?:می~شوم|می~شم|خواهم شد) (?:اگر|اگه)(?: (?:بتوانید|بتونید|بتوانی|بتونی))?"),
+	opener$1("fa/polite/no-trouble", "بی~زحمت،?|(?:اگر|اگه) زحمتی نیست،?"),
+	opener$1("fa/polite/i-beg", "خواهش می~کنم،?"),
+	{
+		id: "fa/polite/please",
+		find: re(`${START}(?:${PLEASE})(?:[ \\t]*،)?${SP$1}(?=[\\p{L}\\uE000])`),
+		replace: ""
+	},
+	{
+		id: "fa/polite/please-end",
+		find: re(`(?:[ \\t]*،)?${SP$1}(?:${PLEASE})${END}(?=[ \\t]*(?:[.!?؟]|$))`, "gmu"),
+		replace: ""
+	},
+	{
+		id: "fa/polite/thanks-at-the-end",
+		find: re(`(?:(?<=[.!?؟])\\s+|(?<![:\\s])[ \\t]*\\n\\s*)(?:${THANKS})[.!]*\\s*$`),
+		replace: ""
+	},
+	opener$1("fa/filler/worth-noting", "(?:لازم به ذکر است|شایان ذکر است|قابل ذکر است)(?: که)?،?"),
+	opener$1("fa/filler/note-that", "(?:توجه (?:داشته باشید|داشته باش|کنید|کن)|دقت (?:کنید|کن)) که"),
+	opener$1("fa/filler/as-mentioned", "(?:(?:همان~طور|همون~طور) که|چنان~که) (?:قبلاً|قبلا|پیش~تر|بالاتر|در بالا) (?:گفتم|گفته شد|اشاره شد|اشاره کردم|ذکر شد|ذکر کردم|توضیح دادم)،"),
+	opener$1("fa/filler/sentence-adverb", "(?:در واقع|در حقیقت|راستش|اساساً|اساسا)،")
+];
+/**
+* Hedges: shorter, more telegraphic text. Review the result. Intensifiers such as "خیلی" are left
+* alone: "خیلی خوب نیست" (not very good) and "خیلی از کاربران" (many users) would change meaning.
+*/
+var FA_TELEGRAPHIC = [opener$1("fa/hedge/i-think-that", "(?:فکر|گمان) می~کنم که", "شاید"), opener$1("fa/hedge/in-my-opinion", "(?:به نظر من|به نظرم|از نظر من)(?![ \\t]*می~رس)،?")];
 // src/methods/rules/rules.ts
 /** Trailing spaces to remove along with a deleted phrase. */
 var SP = "[ \\t]+";
@@ -881,7 +988,7 @@ var TIDY = [
 	COLLAPSE,
 	{
 		id: "space/before-comma",
-		find: /(?<=\S) +(?=,(?:\s|$))/g,
+		find: /(?<=\S) +(?=[,،](?:\s|$))/g,
 		replace: ""
 	},
 	{
@@ -895,9 +1002,9 @@ var at = (level, rules) => rules.map((r) => ({
 	level
 }));
 var RULES = [
-	...at("light", WORDY),
-	...at("normal", FILLER),
-	...at("aggressive", TELEGRAPHIC)
+	...at("light", [...WORDY, ...FA_WORDY]),
+	...at("normal", [...FILLER, ...FA_FILLER]),
+	...at("aggressive", [...TELEGRAPHIC, ...FA_TELEGRAPHIC])
 ];
 var CLEANUP = at("light", TIDY);
 /** Applied first, at every level, so phrases match with extra spaces too ("I  would like you to"). */
@@ -915,18 +1022,23 @@ var MARKER_END = "";
 /** A list bullet, heading, block quote, or a number (which is masked) followed by "." or ")". */
 var LIST_PREFIX = /^[ \t]*(?:[-*+>]|#{1,6}|\uE000..\uE001[.)])[ \t]+$/;
 var ABBREVIATION = /\b(?:e\.g|i\.e|etc|vs|approx|no|fig)\.\s+$/i;
+/**
+* A Persian "please" that opens the sentence ("لطفاً در صورتی که ..."). The sentence still starts
+* before it, as the "please" rule only removes it at a higher level.
+*/
+var POLITE_LEAD = /(?<![\p{L}\p{M}‌])(?:لطف(?:اً|ًا|ا|ن)|خواهش(?:اً|ًا|ا))[ \t]*،?[ \t]+$/u;
 /** True if `offset` is at the start of the text, a sentence, a paragraph or a list item. */
 function isSentenceStart(text, offset) {
 	const lineStart = text.lastIndexOf("\n", offset - 1) + 1;
-	const prefix = text.slice(lineStart, offset);
+	const prefix = text.slice(lineStart, offset).replace(POLITE_LEAD, "");
 	if (LIST_PREFIX.test(prefix)) return true;
 	if (prefix.trim() === "") {
 		if (lineStart === 0) return true;
 		const prevStart = text.lastIndexOf("\n", lineStart - 2) + 1;
 		const prev = text.slice(prevStart, lineStart - 1).trimEnd();
-		return prev === "" || /^[ \t]*#{1,6}[ \t]/.test(prev) || /[.!?:]$/.test(prev) || prev.endsWith(MARKER_END);
+		return prev === "" || /^[ \t]*#{1,6}[ \t]/.test(prev) || /[.!?:؟]$/.test(prev) || prev.endsWith(MARKER_END);
 	}
-	return /[.!?]["'”’)\]]?[ \t]+$/.test(prefix) && !ABBREVIATION.test(prefix);
+	return /[.!?؟]["'”’»)\]]?[ \t]+$/.test(prefix) && !ABBREVIATION.test(prefix);
 }
 function applyRule(text, rule, changes) {
 	const out = text.replace(rule.find, (match, ...rest) => {

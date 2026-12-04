@@ -23,7 +23,13 @@
 
     <main>
       <label for="input" class="sr-only">Your prompt</label>
-      <textarea id="input" rows="6" placeholder="Paste your prompt here…" autofocus></textarea>
+      <textarea
+        id="input"
+        dir="auto"
+        rows="6"
+        placeholder="Paste your prompt here…"
+        autofocus
+      ></textarea>
 
       <button id="zip" type="button" class="primary">Zip <kbd>Ctrl+Enter</kbd></button>
 
@@ -45,7 +51,7 @@
           aria-label="Changes. Select one to undo it."
         ></div>
         <label for="output" class="sr-only">Shortened prompt</label>
-        <textarea id="output" rows="7" readonly hidden></textarea>
+        <textarea id="output" dir="auto" rows="7" readonly hidden></textarea>
         <button id="copy" type="button">Copy</button>
       </section>
     </main>

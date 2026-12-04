@@ -68,6 +68,13 @@ export function frontMatterLength(text: string): number {
 const RULE_WORD =
   /\b(?:never|must|always|only|not|no|don't|do not|cannot|can't|important|critical|required|mandatory|forbidden)\b/i;
 
+/**
+ * The same in Persian: never, must (not), only, surely, always, forbidden, required, important, and
+ * "don't do / write / give". \b only knows A to Z, so the word edges are written out.
+ */
+const FA_RULE_WORD =
+  /(?<![\p{L}\p{M}‌])(?:هرگز|ن?با[یيى]د|فقط|حتماً|حتما|هم[یيى]شه|ممنوع|الزام[یيى]|ضرور[یيى]|مهم|ن(?:[کك]ن|[کك]ن[یيى]د|نو[یيى]س|نو[یيى]س[یيى]د|ده|ده[یيى]د))(?![\p{L}\p{M}‌])/u;
+
 /** File extensions that mark a word as a file name (notes.md, run.py). Short ones are left out. */
 const FILE_EXT =
   'md|mdx|txt|json|jsonc|ya?ml|toml|ini|cfg|conf|env|lock|ts|tsx|js|jsx|mjs|cjs|py|rb|go|rs|java|kt|cs|cpp|hpp|php|sh|bash|zsh|ps1|bat|sql|html?|css|scss|xml|csv|tsv|pdf|png|jpe?g|gif|svg|ipynb|log';
@@ -138,7 +145,8 @@ const PATTERNS: readonly Pattern[] = [
   {
     kind: 'emphasis',
     regex: /\*\*[^*\n]+?\*\*|__[^_\n]+?__/g,
-    when: (match) => RULE_WORD.test(match) || /\b[A-Z]{2,}\b/.test(match),
+    when: (match) =>
+      RULE_WORD.test(match) || FA_RULE_WORD.test(match) || /\b[A-Z]{2,}\b/.test(match),
   },
   {
     kind: 'emphasis',
@@ -146,6 +154,8 @@ const PATTERNS: readonly Pattern[] = [
       /\b(?:NEVER|MUST|ALWAYS|ONLY|NOT|NO|DON'T|DO NOT|CANNOT|IMPORTANT|CRITICAL|REQUIRED|MANDATORY|FORBIDDEN)\b/g,
   },
   { kind: 'number', regex: /\b\d+(?:[.,:/-]\d+)*%?/g },
+  // Persian and Arabic digits, with their own decimal "٫", thousands "٬" and percent "٪" signs.
+  { kind: 'number', regex: /(?<![\p{L}\p{N}])[۰-۹٠-٩]+(?:[.,:/٫٬-][۰-۹٠-٩]+)*[%٪]?/gu },
 ];
 
 export interface ProtectedSpan {

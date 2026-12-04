@@ -19,6 +19,8 @@ export class DiffView {
     private readonly root: HTMLElement,
     private readonly options: DiffViewOptions,
   ) {
+    // Persian and other right-to-left prompts: each line takes the direction of its own text.
+    root.dir = 'auto';
     root.addEventListener('click', (e) => {
       const index = this.changeAt(e);
       // Selecting text in the diff is not a click on a change.
