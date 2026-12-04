@@ -13,7 +13,7 @@ Written: 4 December 2026. Covers PLAN.md "Next aim 2". Code: [`src/methods/rules
 | Diff view        | `dir="auto"` plus `unicode-bidi: plaintext`: each line takes its own direction                                                |
 | Popup text boxes | `dir="auto"`                                                                                                                  |
 
-**Needs review:** a native speaker checks the rule list below before the next release. Only one phrase (است for می‌باشد) has a written style-guide source; the rest rest on everyday usage.
+**Reviewed:** the owner reviewed and approved the rule list below on 4 December 2026. Only one phrase (است for می‌باشد) has a written style-guide source; the rest rest on everyday usage.
 
 ## How Persian text differs, and what the code does
 
