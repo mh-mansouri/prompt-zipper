@@ -1,7 +1,7 @@
 ## New in this release
 
-- **Rule files stay intact:** front matter, headings, `@imports`, link targets, file paths and globs are never changed, and bold or capitals on rule words (**Never**, MUST) are kept.
-- **Claude skill:** shorten `CLAUDE.md`, `AGENTS.md`, rule files and prompts with Claude, checked by the same engine. See the [README](https://github.com/mh-mansouri/prompt-zipper#claude-skill).
+- **Persian (Farsi) prompts:** 26 rules remove polite filler (لطفاً, از شما می‌خواهم که) and shorten wordy phrases (می‌باشد → است). They work with Arabic-keyboard letters and with or without the half-space. Persian numbers and bold rule words (**هرگز**, **نباید**) are kept.
+- **Right-to-left text:** the list of changes and the popup text boxes show Persian right to left, line by line, next to English.
 
 ## Install
 
@@ -18,7 +18,7 @@ To update later, unzip the new version into the same folder, then click the relo
 - **Right-click** selected text on any page and pick **Zip selected text**.
 - **Settings:** the strength, the method and the sites with a Zip button.
 
-The rules are written for English prompts. Read the result before you send it.
+The rules are written for English and Persian (Farsi) prompts. Read the result before you send it.
 
 ## Report a problem
 

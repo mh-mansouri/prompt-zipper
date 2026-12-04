@@ -29,7 +29,7 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 	enumerable: true
 }) : target, mod));
 // package.json
-var version = "0.1.0-beta.3";
+var version = "0.1.0-beta.4";
 // src/core/types.ts
 var LEVELS = [
 	"light",
