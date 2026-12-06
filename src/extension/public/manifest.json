@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Prompt Zipper",
-  "version": "0.1.0.4",
-  "version_name": "0.1.0-beta.4",
+  "version": "0.1.0.5",
+  "version_name": "0.1.0-beta.5",
   "description": "Shorten your prompts without losing their meaning. Runs locally in your browser.",
   "icons": {
     "16": "icons/icon16.png",

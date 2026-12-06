@@ -1,7 +1,8 @@
 ## New in this release
 
-- **Persian (Farsi) prompts:** 26 rules remove polite filler (لطفاً, از شما می‌خواهم که) and shorten wordy phrases (می‌باشد → است). They work with Arabic-keyboard letters and with or without the half-space. Persian numbers and bold rule words (**هرگز**, **نباید**) are kept.
-- **Right-to-left text:** the list of changes and the popup text boxes show Persian right to left, line by line, next to English.
+- **Casual English:** removes chat extras such as greetings ("Hey there!!"), "Hope you're doing well", "pls", "Quick question:", "So basically,", "lol", smileys at the end of a sentence and repeated "???!!!". Requests that need them ("End the tweet with lol", "Reply with :)") and code such as `a(?!b)` are kept.
+- **Spoken Persian:** the Persian rules now also catch spoken forms (یه سؤال داشتم، مرسی ازت، خب، ببین). Prompt Zipper never turns spoken Persian into formal Persian or back.
+- **Token counts** now use the `o200k_base` encoding of current OpenAI models, so Persian savings are no longer counted about twice as high.
 
 ## Install
 
@@ -18,7 +19,7 @@ To update later, unzip the new version into the same folder, then click the relo
 - **Right-click** selected text on any page and pick **Zip selected text**.
 - **Settings:** the strength, the method and the sites with a Zip button.
 
-The rules are written for English and Persian (Farsi) prompts. Read the result before you send it.
+The rules are written for English and Persian (Farsi) prompts, formal or casual. Read the result before you send it.
 
 ## Report a problem
 
