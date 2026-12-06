@@ -1,6 +1,6 @@
 /**
  * Draws the extension icon (two arrows squeezing a line of text) and writes the PNG sizes Chrome
- * needs. No dependencies. Usage: node scripts/make-icons.mjs
+ * needs, plus the Claude plugin icon. No dependencies. Usage: node scripts/make-icons.mjs
  */
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -78,3 +78,5 @@ function png(size) {
 }
 
 for (const size of [16, 32, 48, 128]) writeFileSync(join(OUT, `icon${size}.png`), png(size));
+// The Claude plugin directory wants a square PNG of 512 px or more for its listing.
+writeFileSync(join(import.meta.dirname, '../.claude-plugin/icon.png'), png(512));

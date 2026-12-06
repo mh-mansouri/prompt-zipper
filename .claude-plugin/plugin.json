@@ -1,0 +1,11 @@
+{
+  "name": "prompt-zipper",
+  "displayName": "Prompt Zipper",
+  "version": "0.1.0-beta.5",
+  "description": "Shorten prompts, CLAUDE.md, AGENTS.md, rule files and skill descriptions without losing their meaning, and prove it: a local script counts tokens, applies safe rules, hides code, paths and numbers during a rewrite, and checks the result before anything is written. Runs offline with Node.js.",
+  "author": { "name": "mh-mansouri", "url": "https://github.com/mh-mansouri" },
+  "homepage": "https://github.com/mh-mansouri/prompt-zipper",
+  "repository": "https://github.com/mh-mansouri/prompt-zipper",
+  "license": "MIT",
+  "keywords": ["prompt-compression", "token-optimization", "claude-md", "agents-md", "persian"]
+}

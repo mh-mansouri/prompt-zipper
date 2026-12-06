@@ -97,7 +97,7 @@ Add a `.txt` file to `bench/prompts/` and list the phrases that must survive in 
 
 ## Releasing
 
-1. Set the new version: `npm version 0.1.0-beta.3 --no-git-tag-version`, then the same version in `src/extension/public/manifest.json`: `version_name` as it is, and `version` in numbers only, with the beta number as a fourth number (`0.1.0.3`). The Chrome Web Store takes only a higher `version` with every upload, so after the 0.1.0 betas, the next stable version is 0.1.1 or higher. A test checks that the two files agree.
+1. Set the new version: `npm version 0.1.0-beta.3 --no-git-tag-version`, then the same version in `src/extension/public/manifest.json`: `version_name` as it is, and `version` in numbers only, with the beta number as a fourth number (`0.1.0.3`). The Chrome Web Store takes only a higher `version` with every upload, so after the 0.1.0 betas, the next stable version is 0.1.1 or higher. Set the same version in `.claude-plugin/plugin.json` too, so the Claude plugin directory sees the update. A test checks that the three files agree.
 2. Commit and push.
 3. Push a tag with the same version: `git tag v0.1.0-beta.3 && git push origin v0.1.0-beta.3`.
 

@@ -5,6 +5,7 @@ const read = (path: string) =>
   JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8')) as Record<string, string>;
 const pkg = read('../package.json');
 const manifest = read('../src/extension/public/manifest.json');
+const plugin = read('../.claude-plugin/plugin.json');
 
 /**
  * Chrome takes only numbers in "version", and the Chrome Web Store takes only a higher one with
@@ -22,6 +23,10 @@ describe('version', () => {
   it('is the same in package.json and the manifest', () => {
     expect(manifest.version_name).toBe(pkg.version);
     expect(manifest.version).toBe(chromeVersion(pkg.version!));
+  });
+
+  it('is the same in package.json and the Claude plugin', () => {
+    expect(plugin.version).toBe(pkg.version);
   });
 
   it('goes up from beta to beta', () => {

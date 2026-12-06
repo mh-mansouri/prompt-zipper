@@ -53,12 +53,13 @@ To update, unzip the new version into the same folder, then click the reload arr
 
 The [`prompt-zipper` skill](skills/prompt-zipper/SKILL.md) shortens `CLAUDE.md`, `AGENTS.md`, rule files, skill descriptions and prompts with Claude. Claude suggests the cuts. A local script ([`pz.mjs`](skills/prompt-zipper/scripts/pz.mjs), one file, needs Node.js 18+) counts tokens, applies the safe rules, hides code, paths and numbers while Claude rewrites, and checks the result before it writes the file. The original goes to a backup folder outside the project.
 
-| Where                                   | How                                                                                                       |
-| --------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Claude Code, as a plugin (all projects) | `/plugin marketplace add mh-mansouri/prompt-zipper`, then `/plugin install prompt-zipper@prompt-zipper`   |
-| Claude Code, copy the folder            | `skills/prompt-zipper/` → `.claude/skills/` (one project) or `~/.claude/skills/` (all projects)           |
-| Other agents                            | Any agent that supports [Agent Skills](https://agentskills.io): copy the folder where it looks for skills |
-| Command line only                       | `node skills/prompt-zipper/scripts/pz.mjs --help`                                                         |
+| Where                                   | How                                                                                                                                                                |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Claude Code, as a plugin (all projects) | `/plugin marketplace add mh-mansouri/prompt-zipper`, then `/plugin install prompt-zipper@prompt-zipper`                                                            |
+| Claude Code, copy the folder            | `skills/prompt-zipper/` → `.claude/skills/` (one project) or `~/.claude/skills/` (all projects)                                                                    |
+| Any agent, with the skills CLI          | `npx skills add mh-mansouri/prompt-zipper` (Node.js 22.20+; Claude Code, Codex, Cursor, Copilot and 70+ more, see [skills](https://github.com/vercel-labs/skills)) |
+| Other agents                            | Any agent that supports [Agent Skills](https://agentskills.io): copy the folder where it looks for skills                                                          |
+| Command line only                       | `node skills/prompt-zipper/scripts/pz.mjs --help`                                                                                                                  |
 
 ## Build it yourself
 
