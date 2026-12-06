@@ -35,7 +35,8 @@ Issues are public, so remove anything private from prompts and screenshots first
 
 - `src/core/`: the pipeline, protected spans and token counting. No browser APIs, so it also runs in Node.
 - `src/methods/`: compression methods. Each method implements `Compressor` from `src/core/types.ts`.
-- `src/methods/rules/rules.ts`: the rule list.
+- `src/methods/rules/rules.ts`: the English rules. Persian (Farsi) rules are in `persian.ts`, and the smiley and emoji patterns both use are in `chat.ts`.
+- `src/cli/pz.ts` and `skills/prompt-zipper/`: the Claude skill. `npm run build:skill` bundles the CLI, `core` and the methods into `skills/prompt-zipper/scripts/pz.mjs`.
 - `src/extension/popup/`: the popup.
 - `src/extension/options/`: the settings page. The settings and their defaults are in `src/extension/shared/settings.ts`.
 - `src/extension/content/`: the in-page button and panel.
@@ -46,19 +47,53 @@ Issues are public, so remove anything private from prompts and screenshots first
 
 ## Adding a rule
 
-1. Add it to the right list in `src/methods/rules/rules.ts`:
-   - **Light:** exact equivalents only ("in order to" → "to").
-   - **Normal:** politeness and filler that carry no instruction.
-   - **Aggressive:** hedges, intensifiers and articles.
+1. Add it to the right list. English rules go in `src/methods/rules/rules.ts`, Persian rules in `src/methods/rules/persian.ts`:
+
+   | Level      | English list  | Persian list     | What goes in it                                  |
+   | ---------- | ------------- | ---------------- | ------------------------------------------------ |
+   | Light      | `WORDY`       | `FA_WORDY`       | Exact equivalents only ("in order to" → "to")    |
+   | Normal     | `FILLER`      | `FA_FILLER`      | Politeness, greetings and filler with no request |
+   | Aggressive | `TELEGRAPHIC` | `FA_TELEGRAPHIC` | Hedges, intensifiers and articles                |
+
+   The comment above `Rule` in `rules.ts` explains `find`, `replace` and `startOnly`.
+
 2. Add at least one example to `EXAMPLES` in `tests/rules.test.ts`. The tests fail if a rule has none.
 3. If the phrase can also carry meaning ("will please the audience"), add a case to `UNCHANGED` showing it is kept.
 4. Run `npm run bench -- --show=normal` and read the outputs.
+5. Run `npm run build:skill` and commit `skills/prompt-zipper/scripts/pz.mjs` too. CI fails if that file is out of date. This applies to any change in `src/core/`, `src/methods/` or `src/cli/`.
 
 ## Adding a method
 
-1. Create `src/methods/<id>/index.ts` that exports a `Compressor`, with a one-sentence `description` for the settings page.
+1. Create `src/methods/<id>/index.ts`. This template passes the type check and lint; replace its body with your method:
+
+   ```ts
+   import type { Change, Compressor } from '../../core/types';
+
+   /** Example: one line on what it shortens, and what it never touches. */
+   export const exampleCompressor: Compressor = {
+     id: 'example',
+     name: 'Example',
+     description: 'One sentence for the settings page: what it changes.',
+     async compress(input, { level }) {
+       const changes: Change[] = [];
+       // Code, quotes, URLs and numbers arrive masked: move them along, never edit or drop them.
+       const before = 'in order to';
+       const after = level === 'light' ? before : 'to';
+       const output = input.replaceAll(before, after);
+       // Record every edit, so the diff shows it and the user can undo it.
+       if (output !== input) changes.push({ source: 'example/in-order-to', before, after });
+       return { output, changes };
+     },
+   };
+   ```
+
 2. Register it in `METHODS` in `src/methods/index.ts`.
-3. Add tests. The benchmark picks it up automatically.
+3. Add tests in `tests/<id>.test.ts`. The benchmark picks the method up automatically and fails if it damages protected text or drops a phrase in `bench/keep.json`.
+4. Run `npm run build:skill` and commit `skills/prompt-zipper/scripts/pz.mjs` too.
+
+## Adding a benchmark prompt
+
+Add a `.txt` file to `bench/prompts/` and list the phrases that must survive in `bench/keep.json`. Remove all personal data first. The steps are in [bench/README.md](bench/README.md#adding-a-prompt).
 
 ## Releasing
 
