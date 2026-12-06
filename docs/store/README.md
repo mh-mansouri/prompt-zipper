@@ -1,6 +1,6 @@
 # Chrome Web Store listing
 
-Everything to paste into the [Developer Dashboard](https://chrome.google.com/webstore/devconsole), tab by tab. The images are in this folder.
+Everything to paste into the [Developer Dashboard](https://chrome.google.com/webstore/devconsole), tab by tab. The images are in this folder. For Microsoft Edge Add-ons, see [edge.md](edge.md).
 
 ## 1. Upload
 
