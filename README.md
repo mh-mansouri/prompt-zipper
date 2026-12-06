@@ -2,6 +2,8 @@
 
 A Chrome extension that shortens your prompts without losing their meaning, so they use fewer tokens.
 
+![Prompt Zipper in a chat box: it shows each change before you send the message](docs/store/screenshot-2-chat.png)
+
 > **Status:** Beta, now on the [Chrome Web Store](https://chromewebstore.google.com/detail/prompt-zipper/mnfejhkpacnipaejbpchcenbigefefnh). [Install it](#install) and tell us what you find. See the full [plan](docs/PLAN.md).
 
 ## Why
