@@ -14,9 +14,9 @@ Prompts and rule files often carry extra words that cost tokens without adding m
 2. Prompt Zipper shortens it and keeps code, data rows, URLs, numbers and quotes unchanged.
 3. You see the token savings and what changed, and you choose what to keep. Click any change to undo it. In the popup, you can also compare the methods and pick the result you like best.
 
-The rules are written for English and Persian (Farsi) prompts. Text you paste in without quotes or a code block is treated as part of the prompt, so review the result before you send it.
+The rules are written for English and Persian (Farsi) prompts, formal or casual: they also remove chat extras such as greetings, "lol", "!!!" and «دمت گرم». Text you paste in without quotes or a code block is treated as part of the prompt, so review the result before you send it.
 
-Compression runs locally in your browser by default. Token counts are local too: the tokenizer (about 1 MB) is bundled with the extension, so counting needs no network access. Counts are approximate, because Claude's tokenizer is not public.
+Compression runs locally in your browser by default. Token counts are local too: the tokenizer (about 2 MB, OpenAI's `o200k_base`) is bundled with the extension, so counting needs no network access. Counts are approximate, because Claude's tokenizer is not public.
 
 ## Roadmap
 

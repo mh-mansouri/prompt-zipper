@@ -48,7 +48,7 @@ without losing their meaning. Runs offline; nothing is sent anywhere.
 
 Exit codes: 0 done, 1 a check failed and nothing was written, 2 could not run (bad arguments,
 unreadable file, or the file looks like it holds a secret).
-Token counts are approximate (cl100k_base): compare the percentages.`;
+Token counts are approximate (o200k_base): compare the percentages.`;
 
 class UsageError extends Error {}
 

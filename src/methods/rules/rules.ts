@@ -1,5 +1,6 @@
 import type { Level } from '../../core/types';
-import { FA_FILLER, FA_TELEGRAPHIC, FA_WORDY } from './persian';
+import { EMOTICON, TONE_EMOJI } from './chat';
+import { FA_FILLER, FA_PREPARE, FA_TELEGRAPHIC, FA_WORDY } from './persian';
 
 /**
  * A find-and-replace rule. English rules are here; Persian (Farsi) rules are in persian.ts.
@@ -33,6 +34,17 @@ const NO_DETERMINER =
 /** After "please", these show it is a verb with an object ("please the audience"), so keep it. */
 const NO_OBJECT =
   '(?!(?:the|a|an|your|my|our|their|his|her|its|this|these|those|them|him|us|me|everyone|everybody|anyone|all|both|every|any|and|or)\\b)';
+
+/**
+ * Chat extras ("lol", ":)", an emoji) are only removed when no word before them makes them the
+ * object of the sentence: "End the post with lol" and "Add a 🔥" keep them.
+ */
+const NOT_AN_OBJECT =
+  '(?<!\\b(?:with|a|an|the|say|says|said|word|words|write|type|add|use|like|as|than|is|was|means?|of|to|and|or|by|emoji|emojis|icon)[ \\t]*)';
+
+/** Earlier in the sentence, these show a list of words is being named, not used. */
+const NOT_IN_A_WORD_LIST =
+  '(?<!\\b(?:such as|e\\.g\\.|i\\.e\\.|including|words?|phrases?|fillers?|terms?|avoid|say|says|said|use|using)\\b[^.!?\\n]*)';
 
 /** Requests where "Can you X" can only mean "X", never "are you capable of X". */
 const REQUEST_VERBS =
@@ -110,8 +122,38 @@ const WORDY: RuleBody[] = [
   opener('wordy/also', 'in addition(?=,)', 'also'),
 ];
 
+/** Who a greeting can name: a group or the AI. */
+const ADDRESSEE =
+  '(?:there|all|everyone|guys|folks|team|claude|chatgpt|gpt|gemini|grok|copilot|ai|assistant|bot)';
+
+/**
+ * Greetings and "hope you're well", only at the very start of the prompt and only when punctuation
+ * or a line break ends them: "Hello world in Rust" is a task, "Hello! Fix this." is a greeting.
+ * They run first, so the request after them is at the start too.
+ */
+const GREETING: RuleBody[] = [
+  {
+    id: 'polite/greeting',
+    find: new RegExp(
+      `^\\s*(?:hi|hello|hey|hiya|howdy|greetings|good (?:morning|afternoon|evening)|dear)(?:[ \\t]+${ADDRESSEE})?(?![ \\t]*[!,.]*[ \\t]*world\\b)(?:[!,.]+[ \\t]*|[ \\t]*\\n)\\s*`,
+      'gi',
+    ),
+    replace: '',
+  },
+  {
+    id: 'polite/hope-you-are-well',
+    // "Hope you are well enough to..." is not a greeting, so the sentence must end after it.
+    find: new RegExp(
+      `^\\s*(?:I[ \\t]+)?hope[ \\t]+(?:(?:you(?:'re|’re|[ \\t]+are)|all is)[ \\t]+(?:doing[ \\t]+)?(?:well|good|great|fine|ok|okay)|you(?:'re|’re|[ \\t]+are)[ \\t]+having[ \\t]+an?[ \\t]+(?:good|great|nice|lovely)[ \\t]+(?:day|week|weekend)|this (?:message )?finds you well)(?:[!.]*(?:[ \\t]*(?:${EMOTICON}|${TONE_EMOJI}))+[!.]*|[!.]+|(?=[ \\t]*(?:\\n|$)))\\s*`,
+      'giu',
+    ),
+    replace: '',
+  },
+];
+
 /** Politeness and filler: no instruction is lost, only tone. Order matters. */
 const FILLER: RuleBody[] = [
+  ...GREETING,
   // Requests first, so "I want you to please write" loses both parts.
   opener(
     'polite/i-want-you-to',
@@ -147,13 +189,34 @@ const FILLER: RuleBody[] = [
     replace: '',
   },
   { id: 'polite/please-end', find: /,[ \t]*please(?=[ \t]*(?:[.!?]|$))/gim, replace: '' },
+  // "pls" and "plz" are never verbs. Lowercase after the first letter: "PLS" is Partial Least Squares.
+  {
+    id: 'polite/pls',
+    find: /(?<![\p{L}\p{N}._/-])[Pp]l(?:s|z|ss|zz)(?![\p{L}\p{N}_./-]),?[ \t]+(?=[\p{L}])/gu,
+    replace: '',
+  },
+  {
+    id: 'polite/pls-end',
+    find: /,?[ \t]+[Pp]l(?:s|z|ss|zz)(?![\p{L}\p{N}_])(?=[ \t]*(?:[.!?]|$))/gmu,
+    replace: '',
+  },
   // Only at the start: "Kindly review..." is polite, "respond kindly" is an instruction.
   opener('polite/kindly', 'kindly'),
   {
+    // At the very end, after a sentence or on its own line. Not after a colon: "Write:\nthanks" is data.
     id: 'polite/thanks-at-the-end',
-    find: /(?<=[.!?])\s+(?:thanks|thank you)(?: (?:so|very) much)?(?: in advance| for your help)?[.!]*\s*$/gi,
+    find: new RegExp(
+      `(?:(?<=[.!?])\\s+|(?<![:\\s])[ \\t]*\\n\\s*)(?:thanks|thank you|thank u|thx|thnx|ty|tysm|tyvm|many thanks|cheers)(?: (?:so|very) much| a (?:lot|ton|bunch))?(?: in advance| for (?:your|the) help)?[.!]*(?:[ \\t]*(?:${EMOTICON}|${TONE_EMOJI}))*\\s*$`,
+      'giu',
+    ),
     replace: '',
   },
+  opener(
+    'filler/i-have-a-question',
+    "(?:I (?:have|had|got)|I've got|I’ve got) (?:a |one )?(?:quick |small |short )?question(?: for you)?[:.,]|quick question[:.,]",
+  ),
+  // "So that it works, ..." and "So far, ..." are kept.
+  opener('filler/so', 'so(?: (?:basically|yeah|like))?,|so basically|ok(?:ay)? so,?'),
   opener(
     'filler/it-is-important-to-note',
     'it is (?:important|worth) (?:to note|noting|mentioning) that',
@@ -162,7 +225,45 @@ const FILLER: RuleBody[] = [
   opener('filler/note-that', '(?:note|be aware|keep in mind|bear in mind) that'),
   opener('filler/as-mentioned', 'as (?:I )?mentioned (?:above|before|earlier|previously),'),
   opener('filler/as-you-can-see', 'as you can see,'),
-  opener('filler/sentence-adverb', '(?:basically|essentially|actually|honestly),'),
+  opener(
+    'filler/sentence-adverb',
+    '(?:basically|essentially|actually|honestly|literally|anyway|anyways|well|you know|I mean),',
+  ),
+  {
+    // "fix it, you know, today": the filler and both commas go. Not in a list of words
+    // ("Avoid words such as basically, honestly, literally").
+    id: 'filler/you-know-mid',
+    find: new RegExp(
+      `${NOT_IN_A_WORD_LIST},[ \\t]+(?:you know|like|basically|honestly|literally)[ \\t]*,(?=[ \\t])`,
+      'gi',
+    ),
+    replace: '',
+  },
+  {
+    // "another library, I mean, pandas is fine": a rewording follows, so one comma stays.
+    id: 'filler/i-mean-mid',
+    find: new RegExp(`${NOT_IN_A_WORD_LIST},[ \\t]+I mean[ \\t]*,(?=[ \\t])`, 'gi'),
+    replace: ',',
+  },
+  {
+    id: 'filler/lol',
+    find: new RegExp(
+      `${NOT_AN_OBJECT}[ \\t]+(?:lol|lmao|lmfao|rofl|ha(?:ha)+|he(?:he)+|xd)(?=[ \\t]*(?:[.!?]|$))`,
+      'gim',
+    ),
+    replace: '',
+  },
+  {
+    id: 'filler/emoticon',
+    find: new RegExp(`${NOT_AN_OBJECT}[ \\t]+${EMOTICON}(?=[ \\t]*(?:[.!?]|$))`, 'gim'),
+    replace: '',
+  },
+  {
+    // "Why???" -> "Why?", "Stop!!!" -> "Stop!". Not "(?!" in a regex, or "sudo !!".
+    id: 'noise/repeated-punctuation',
+    find: /(?<=[\p{L}\p{M}\p{N})"'”’»][!?؟])[!?؟]+(?=[\s"'”’»)]|$)/gu,
+    replace: '',
+  },
   opener('filler/make-sure-to', '(?:make|be) sure to(?! not\\b)'),
   opener('filler/you-should-always', 'you (?:should|must)(?= (?:always|never)\\b)'),
   {
@@ -181,6 +282,20 @@ const TELEGRAPHIC: RuleBody[] = [
       `(?<!(?:\\bnot|n't|n’t|\\bhow|\\bso)[ \\t])\\b(?:very|really|basically|actually|definitely|certainly)${SP}(?=\\p{L})`,
       'giu',
     ),
+    replace: '',
+  },
+  {
+    // "slowwww" -> "slow", "خیلیییی" -> "خیلی": three or more of one letter at the end of a word.
+    // e and o keep two ("seeee" -> "see", "tooo" -> "too"). Not a word of one repeated letter
+    // ("xxx", "www", "AAA"), and not a word with a digit, #, _ or a dot in it ("0xfff", "#ffffff").
+    id: 'noise/stretched-word',
+    find: /(?<![\p{N}#_@/\\.-][\p{L}\p{M}]*)(?:(?<=\p{L}(?![eEoO])(\p{L}))\1{2,}|(?<=\p{L}\2([eEoO]))\2+)(?![\p{L}\p{M}\p{N}_])/gu,
+    replace: '',
+  },
+  {
+    // Emoji that only add tone, at the end of a line: "Fix this 🙏". "End the post with 🔥" keeps it.
+    id: 'noise/emoji',
+    find: new RegExp(`${NOT_AN_OBJECT}[ \\t]*(?:${TONE_EMOJI}[ \\t]*)+(?=[.!?؟]*[ \\t]*$)`, 'gimu'),
     replace: '',
   },
   // Keeps the doubt: "I think that the key expired" must not become a fact.
@@ -219,5 +334,8 @@ export const RULES: Rule[] = [
   ...at('aggressive', [...TELEGRAPHIC, ...FA_TELEGRAPHIC]),
 ];
 export const CLEANUP: Rule[] = at('light', TIDY);
-/** Applied first, at every level, so phrases match with extra spaces too ("I  would like you to"). */
-export const PREPARE: Rule[] = at('light', [COLLAPSE]);
+/**
+ * Applied first, at every level, so phrases match with extra spaces too ("I  would like you to"),
+ * and Persian words written with the stretch mark ("لطفـــاً").
+ */
+export const PREPARE: Rule[] = at('light', [COLLAPSE, ...FA_PREPARE]);

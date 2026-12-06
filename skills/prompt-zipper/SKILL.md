@@ -26,7 +26,7 @@ every option.
 - Keep working files (keep list, masked text, drafts) in a temp folder outside the project.
 - Keep every `[[pz:N]]` marker exactly as it is. A marker may move with its sentence. Remove one
   only as part of a cut the user agreed to.
-- Token counts are approximate (`cl100k_base`). Report the percentage saved.
+- Token counts are approximate (`o200k_base`). Report the percentage saved.
 - If `node` is not installed, say so, and point to the Prompt Zipper Chrome extension for single
   prompts.
 

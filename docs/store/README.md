@@ -17,6 +17,7 @@ Prompt Zipper shortens your prompts for AI chat tools without changing what they
 WHAT IT DOES
 • Removes wordy phrases ("in order to" → "to") and polite filler ("I would like you to please", "Thanks in advance!").
 • Merges rules that repeat ("Do not add opinions. Do not use jargon." → "Do not: add opinions; use jargon.").
+• Cleans up chat extras: greetings, "lol", smileys and "!!!".
 • Leaves code, links, numbers, quotes and data exactly as they are.
 • Shows every change. Click any change to undo it.
 
@@ -34,7 +35,7 @@ Everything runs locally. Prompt Zipper does not collect, store or send your prom
 OPEN SOURCE
 Code, plan and issue tracker: https://github.com/mh-mansouri/prompt-zipper
 
-The rules are written for English and Persian (Farsi) prompts. Read the result before you send it.
+The rules are written for English and Persian (Farsi) prompts, formal or casual. Read the result before you send it.
 
 Prompt Zipper is not affiliated with Anthropic, OpenAI, Google or xAI. Claude, ChatGPT, Gemini and Grok are trademarks of their owners.
 ```

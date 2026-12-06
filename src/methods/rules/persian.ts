@@ -1,3 +1,4 @@
+import { EMOTICON, TONE_EMOJI } from './chat';
 import type { Rule } from './rules';
 
 type RuleBody = Omit<Rule, 'level'>;
@@ -66,6 +67,8 @@ export const FA_WORDY: RuleBody[] = [
   phrase('fa/wordy/are-not', 'نمی~باشند', 'نیستند'),
   // Only at the start: mid-sentence, "در صورتی که" can mean "whereas" ("او رفت، در صورتی که ...").
   opener('fa/wordy/if', 'در~صورتی~که', 'اگر'),
+  // «چون که» is only ever "because" (unlike «چون» alone, which can mean "like").
+  phrase('fa/wordy/because-short', 'چون~که', 'چون'),
   // Only at the start: "این را به عنوان مثال استفاده کن" means "use this as an example".
   opener('fa/wordy/for-example', '(?:به عنوان|برای|به طور) مثال', 'مثلاً'),
 ];
@@ -75,24 +78,59 @@ const PLEASE = fa('لطف(?:اً|ًا|ا|ن)|خواهش(?:اً|ًا|ا)');
 
 const THANKS = fa(
   '(?:(?:خیلی|بسیار|پیشاپیش|از قبل) )?(?:از (?:شما|تو|کمک شما|لطف شما|همکاری شما) )?' +
-    '(?:ممنونم|ممنون|متشکرم|متشکر|سپاسگزارم|مرسی|سپاس)' +
-    '(?: از (?:شما|تو|کمکتون|کمکت|کمک شما|لطفتون|لطفت|لطف شما|همکاری شما))?' +
+    '(?:ممنونم|ممنون|متشکرم|متشکر|مچکرم|سپاسگزارم|مرسی|سپاس|دمت گرم|قربونت برم|قربونت|قربانت)' +
+    '(?: (?:ازت|ازتون|از (?:شما|تو|کمکتون|کمکت|کمک شما|لطفتون|لطفت|لطف شما|همکاری شما)))?' +
     '|با (?:تشکر|سپاس)(?: (?:فراوان|از شما))?',
 );
 
+/** One smiley or tone-only emoji, after a closing "thanks" or "hope you're well". */
+const SMILEY = `(?:[ \\t]*(?:${EMOTICON}|${TONE_EMOJI}))`;
+const TRAILING = `${SMILEY}*`;
+
+/** The stretch mark (tatweel, U+0640) only widens a word on screen: «مـــرسی» is «مرسی». */
+export const FA_PREPARE: RuleBody[] = [{ id: 'fa/tidy/tatweel', find: /ـ+/g, replace: '' }];
+
+/** A greeting can be followed by these, before the punctuation that ends it. */
+const GREETING_MORE = fa(
+  '(?:وقت(?:تون|ت|تان| شما)? (?:بخیر|به خیر)|خسته نباشی(?:د)?|عزیزم|دوست من)',
+);
+
+/**
+ * Greetings, only at the very start of the prompt and only when punctuation or a line break ends
+ * them: «سلام را ترجمه کن» (translate "hello") is a task. They run first, so the request after them
+ * is at the start too.
+ */
+const FA_GREETING: RuleBody[] = [
+  {
+    id: 'fa/polite/greeting',
+    find: re(
+      `^\\s*(?:${fa('سلام(?: علیکم)?|درود')}|${GREETING_MORE})(?:[ \\t]*[،,!]?[ \\t]*${GREETING_MORE})*(?![ \\t]*[!.،,]*[ \\t]*دنیا)(?:[ \\t]*[!.،,:؛]+[ \\t]*|[ \\t]*\\n)\\s*`,
+    ),
+    replace: '',
+  },
+  {
+    id: 'fa/polite/hope-you-are-well',
+    find: re(
+      `^\\s*${fa('امیدوارم (?:که )?(?:حال(?:تون|ت|تان| شما) خوب (?:باشه|باشد)|خوب باشی(?:د)?|روز خوبی داشته باشی(?:د)?)')}(?:[!.]*${SMILEY}+[!.]*|[!.]+|(?=[ \\t]*(?:\\n|$)))\\s*`,
+    ),
+    replace: '',
+  },
+];
+
 /** Politeness and filler: no instruction is lost, only tone. */
 export const FA_FILLER: RuleBody[] = [
+  ...FA_GREETING,
   // "I ask you to": always aimed at the AI. "می‌خواهم ..." alone is the user's own goal, so it stays.
   opener(
     'fa/polite/i-want-you-to',
-    '(?:از (?:شما|تو)|ازت(?:ون)?) (?:می~خواهم|می~خوام|(?:خواهش|تقاضا|درخواست) می~کنم|(?:تقاضا|درخواست) دارم)(?: که)?',
+    '(?:از (?:شما|تو)|ازت(?:ون)?) (?:می~خواهم|می~خوام|(?:خواهش|تقاضا|درخواست) می~کنم|(?:خواهش|تقاضا|درخواست) دارم)(?: که)?',
   ),
   opener(
     'fa/polite/grateful-if',
-    '(?:(?:خیلی|بسیار) )?(?:ممنون|متشکر|سپاسگزار|خوشحال) (?:می~شوم|می~شم|خواهم شد) (?:اگر|اگه)(?: (?:بتوانید|بتونید|بتوانی|بتونی))?',
+    '(?:(?:خیلی|بسیار) )?(?:ممنونت(?:ون)?|ممنون|متشکر|سپاسگزار|خوشحال) (?:می~شوم|می~شم|خواهم شد) (?:اگر|اگه)(?: (?:بتوانید|بتونید|بتوانی|بتونی))?',
   ),
   // Only at the start: mid-sentence, "بی‌زحمت" can mean "effortless" ("یک روش بی‌زحمت").
-  opener('fa/polite/no-trouble', 'بی~زحمت،?|(?:اگر|اگه) زحمتی نیست،?'),
+  opener('fa/polite/no-trouble', 'بی~زحمت،?|(?:اگر|اگه) زحمت(?:ی|ت|تون|تان) نیست،?'),
   opener('fa/polite/i-beg', 'خواهش می~کنم،?'),
   // «لطفاً» is only ever polite, so it goes wherever it is, outside quotes and code.
   {
@@ -108,16 +146,34 @@ export const FA_FILLER: RuleBody[] = [
   {
     // At the very end, after a sentence or on its own line. Not after a colon: "متن:\nممنون" is data.
     id: 'fa/polite/thanks-at-the-end',
-    find: re(`(?:(?<=[.!?؟])\\s+|(?<![:\\s])[ \\t]*\\n\\s*)(?:${THANKS})[.!]*\\s*$`),
+    find: re(`(?:(?<=[.!?؟])\\s+|(?<![:\\s])[ \\t]*\\n\\s*)(?:${THANKS})[.!]*${TRAILING}\\s*$`),
     replace: '',
   },
-  opener('fa/filler/worth-noting', '(?:لازم به ذکر است|شایان ذکر است|قابل ذکر است)(?: که)?،?'),
-  opener('fa/filler/note-that', '(?:توجه (?:داشته باشید|داشته باش|کنید|کن)|دقت (?:کنید|کن)) که'),
+  opener(
+    'fa/filler/worth-noting',
+    '(?:لازم به ذکر است|لازم به ذکره|شایان ذکر است|قابل ذکر است|قابل ذکره)(?: که)?،?',
+  ),
+  opener(
+    'fa/filler/note-that',
+    '(?:توجه (?:داشته باشید|داشته باش|کنید|کن)|دقت (?:کنید|کن)|حواس(?:ت|تون|تان) (?:باشه|باشد)|یاد(?:ت|تون|تان) (?:باشه|باشد)) که',
+  ),
   opener(
     'fa/filler/as-mentioned',
-    '(?:(?:همان~طور|همون~طور) که|چنان~که) (?:قبلاً|قبلا|پیش~تر|بالاتر|در بالا) (?:گفتم|گفته شد|اشاره شد|اشاره کردم|ذکر شد|ذکر کردم|توضیح دادم)،',
+    '(?:(?:همان~طور|همون~طور) که|چنان~که) (?:قبلاً|قبلا|پیش~تر|بالاتر|در بالا|بالا) (?:گفتم|گفته شد|اشاره شد|اشاره کردم|ذکر شد|ذکر کردم|توضیح دادم)،',
   ),
-  opener('fa/filler/sentence-adverb', '(?:در واقع|در حقیقت|راستش|اساساً|اساسا)،'),
+  opener(
+    'fa/filler/sentence-adverb',
+    '(?:در واقع|در حقیقت|راستش|اساساً|اساسا|راستش(?: را| رو|و) (?:بخوای|بخواهی|بخواید|بخواهید)|صادقانه بگم|صادقانه بگویم)،',
+  ),
+  // «خوب» needs the comma: «خوب بنویس» is "write well".
+  opener('fa/filler/well', 'خب،?|خوب،'),
+  // With the comma only: «ببین چه خطایی می‌دهد» is an instruction ("see what error it gives").
+  opener('fa/filler/look', 'ببین(?:ید)?،'),
+  // Ends with punctuation: «یه سؤال دارم که جوابش را نمی‌دانم» is a sentence about the question.
+  opener(
+    'fa/filler/i-have-a-question',
+    '(?:یه|یک) (?:سؤال|سوال)(?:ی)? (?:داشتم|دارم)(?: (?:ازت|ازتون|از شما))?[.:،]|(?:سؤالی|سوالی) (?:داشتم|دارم)[.:،]',
+  ),
 ];
 
 /**
@@ -126,7 +182,8 @@ export const FA_FILLER: RuleBody[] = [
  */
 export const FA_TELEGRAPHIC: RuleBody[] = [
   // Keeps the doubt: "فکر می‌کنم که کلید منقضی شده" must not become a fact.
-  opener('fa/hedge/i-think-that', '(?:فکر|گمان) می~کنم که', 'شاید'),
+  // Spoken «فکر کنم» / «فک کنم» ("I guess") too, with or without «که».
+  opener('fa/hedge/i-think-that', '(?:فکر|گمان) می~کنم که|(?:فکر|فک) کنم(?: که)?', 'شاید'),
   // "به نظرم می‌رسد" (it seems to me) is a verb, not a hedge to drop.
   opener('fa/hedge/in-my-opinion', '(?:به نظر من|به نظرم|از نظر من)(?![ \\t]*می~رس)،?'),
 ];

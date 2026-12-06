@@ -1,0 +1,7 @@
+hey!! so basically my python script keeps crashing when i open a big csv file lol. it works fine with small files but anything over 500 MB just dies with a MemoryError. can u pls look at the code below and tell me what's wrong??? i don't want to switch to another library, i mean, pandas is fine. thx!!
+
+```python
+import pandas as pd
+df = pd.read_csv("data.csv")
+print(df.groupby("city")["price"].mean())
+```

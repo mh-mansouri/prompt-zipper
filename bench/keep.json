@@ -360,5 +360,44 @@
     "۹:۰۰ تا ۱۷:۰۰",
     "۲۰:۰۰",
     "فردا صبح"
+  ],
+  "39-casual-coding": [
+    "python script",
+    "crashing",
+    "big csv file",
+    "small files",
+    "500 MB",
+    "MemoryError",
+    ["look at the code below", "look at code below"],
+    "what's wrong",
+    "don't want to switch to another library",
+    "pandas is fine"
+  ],
+  "40-casual-writing": [
+    "short birthday message",
+    "coworker",
+    "hiking and coffee",
+    "under 50 words",
+    "friendly but not cheesy",
+    "don't mention her age",
+    "one hiking joke"
+  ],
+  "41-persian-spoken-coding": [
+    "اسکریپت پایتون",
+    "فایل‌های اکسل",
+    "۲۰۰ مگابایت",
+    "کند میشه",
+    "کد زیر رو بررسی کنی",
+    "مشکل از کجاست",
+    "نمی‌خوام از کتابخونه‌ی دیگه‌ای استفاده کنم"
+  ],
+  "42-persian-spoken-writing": [
+    "تولد دوستم",
+    "پیام کوتاه",
+    "کتاب و قهوه",
+    "کمتر از ۴۰ کلمه",
+    "صمیمی باشه ولی لوس نباشه",
+    "اصلاً به سنش اشاره نکن",
+    "شوخی کوچیک درباره‌ی کتاب"
   ]
 }

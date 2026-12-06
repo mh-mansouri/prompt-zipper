@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LEVELS, zip, type Level } from '../src/core';
 import { rulesCompressor } from '../src/methods/rules';
-import { CLEANUP, RULES } from '../src/methods/rules/rules';
+import { CLEANUP, PREPARE, RULES } from '../src/methods/rules/rules';
 
 async function run(text: string, level: Level) {
   const r = await zip(text, rulesCompressor, { level });
@@ -180,9 +180,84 @@ const EXAMPLES: Example[] = [
   // Persian: aggressive
   ['fa/hedge/i-think-that', 'فکر می‌کنم که کلید منقضی شده است.', 'شاید کلید منقضی شده است.'],
   ['fa/hedge/in-my-opinion', 'به نظر من، این روش بهتر است.', 'این روش بهتر است.'],
+
+  // Casual English: normal
+  ['polite/greeting', 'Hi there!! Can you fix this bug?', 'Fix this bug?'],
+  ['polite/greeting', 'Hey Claude,\nwrite a haiku about rain.', 'Write a haiku about rain.'],
+  ['polite/hope-you-are-well', 'Hope you are doing well! Write a haiku.', 'Write a haiku.'],
+  ['polite/hope-you-are-well', "Hello! I hope you're well :) Summarize this.", 'Summarize this.'],
+  ['polite/pls', 'Pls fix the login bug.', 'Fix the login bug.'],
+  ['polite/pls', 'can u plz check my code', 'can u check my code'],
+  ['polite/pls-end', 'Check my code pls.', 'Check my code.'],
+  ['polite/thanks-at-the-end', 'Fix the bug.\nthx!!', 'Fix the bug.'],
+  ['polite/thanks-at-the-end', 'Review my essay. Thanks a lot! 🙏', 'Review my essay.'],
+  [
+    'filler/i-have-a-question',
+    'Quick question: why does my build fail?',
+    'Why does my build fail?',
+  ],
+  ['filler/so', 'So basically, the tests fail on CI.', 'The tests fail on CI.'],
+  ['filler/sentence-adverb', 'Well, the server is down.', 'The server is down.'],
+  ['filler/sentence-adverb', 'I mean, it works on my machine.', 'It works on my machine.'],
+  ['filler/you-know-mid', 'The app, you know, crashes on start.', 'The app crashes on start.'],
+  ['filler/you-know-mid', 'It is, like, really slow.', 'It is really slow.'],
+  [
+    'filler/i-mean-mid',
+    'Keep the library, I mean, pandas is fine.',
+    'Keep the library, pandas is fine.',
+  ],
+  ['filler/lol', 'This bug is driving me crazy lol', 'This bug is driving me crazy'],
+  ['filler/lol', 'My code works now haha. Add tests.', 'My code works now. Add tests.'],
+  ['filler/emoticon', 'The fix worked :)', 'The fix worked'],
+  ['noise/repeated-punctuation', 'Why does this fail???!!!', 'Why does this fail?'],
+  ['noise/repeated-punctuation', 'چرا کار نمی‌کند؟؟؟', 'چرا کار نمی‌کند؟'],
+
+  // Casual English: aggressive
+  ['noise/stretched-word', 'Loading takes foreverrrr.', 'Loading takes forever.'],
+  ['noise/stretched-word', 'Yesss, it works.', 'Yes, it works.'],
+  ['noise/stretched-word', 'I seeee it now.', 'I see it now.'],
+  ['noise/stretched-word', 'این خیلیییی کند است.', 'این خیلی کند است.'],
+  ['noise/emoji', 'Fix my code 🙏🙏', 'Fix my code'],
+  ['noise/emoji', 'این را درست کن 😂', 'این را درست کن'],
+
+  // Spoken Persian
+  ['fa/tidy/tatweel', 'این متن را خلاصـــه کن.', 'این متن را خلاصه کن.'],
+  [
+    'fa/wordy/because-short',
+    'برنامه کند است چون‌که حافظه کم است.',
+    'برنامه کند است چون حافظه کم است.',
+  ],
+  ['fa/polite/greeting', 'سلام وقت بخیر!\nاین کد را بررسی کن.', 'این کد را بررسی کن.'],
+  ['fa/polite/greeting', 'درود، یک خلاصه بنویس.', 'یک خلاصه بنویس.'],
+  [
+    'fa/polite/hope-you-are-well',
+    'امیدوارم حالتون خوب باشه. این متن را ترجمه کن.',
+    'این متن را ترجمه کن.',
+  ],
+  ['fa/filler/well', 'خب، این کد کار نمی‌کند.', 'این کد کار نمی‌کند.'],
+  ['fa/filler/look', 'ببین، سرور کند شده.', 'سرور کند شده.'],
+  [
+    'fa/filler/i-have-a-question',
+    'یه سؤال داشتم: چرا تست‌ها رد می‌شوند؟',
+    'چرا تست‌ها رد می‌شوند؟',
+  ],
+  ['fa/filler/sentence-adverb', 'راستش رو بخوای، کد کند است.', 'کد کند است.'],
+  ['fa/filler/note-that', 'حواست باشه که فایل بزرگ است.', 'فایل بزرگ است.'],
+  ['fa/filler/worth-noting', 'لازم به ذکره که سرور کنده.', 'سرور کنده.'],
+  ['fa/polite/no-trouble', 'اگه زحمتت نیست این متن رو ترجمه کن.', 'این متن رو ترجمه کن.'],
+  ['fa/polite/grateful-if', 'ممنونت میشم اگه بتونی کد رو مرور کنی.', 'کد رو مرور کنی.'],
+  [
+    'fa/polite/i-want-you-to',
+    'ازتون خواهش دارم این گزارش را کوتاه کنید.',
+    'این گزارش را کوتاه کنید.',
+  ],
+  ['fa/polite/thanks-at-the-end', 'کد رو بررسی کن. دمت گرم 🙏', 'کد رو بررسی کن.'],
+  ['fa/polite/thanks-at-the-end', 'متن را ترجمه کن.\nمرسی ازت', 'متن را ترجمه کن.'],
+  ['fa/filler/as-mentioned', 'همون‌طور که بالا گفتم، تست بنویس.', 'تست بنویس.'],
+  ['fa/hedge/i-think-that', 'فکر کنم کلید منقضی شده.', 'شاید کلید منقضی شده.'],
 ];
 
-const ALL = [...RULES, ...CLEANUP];
+const ALL = [...RULES, ...CLEANUP, ...PREPARE.filter((p) => !CLEANUP.some((c) => c.id === p.id))];
 
 describe('rules: examples', () => {
   it.each(EXAMPLES)('%s: %j', async (id, input, expected) => {
@@ -289,6 +364,37 @@ const UNCHANGED: [name: string, level: Level, input: string][] = [
   ['"لطفاً" inside «quotes»', 'aggressive', 'دقیقاً بنویس «لطفاً صبر کنید».'],
   ['"نمی‌باشد" is not cut out of a longer word', 'light', 'این را بنمی‌باشد بنویس.'],
   ['Persian rules are off at light', 'light', 'لطفاً یک خلاصه بنویس.'],
+
+  // Casual text that carries meaning
+  ['"Hello world" is a task', 'normal', 'Hello world in Rust, with comments.'],
+  ['"Hello, world" is a program', 'normal', 'Hello, world! Print this in Rust.'],
+  ['a greeting inside the prompt', 'normal', 'Write an email.\nHi Sam,\nThe build is fixed.'],
+  ['"hope you are well enough"', 'normal', 'Hope you are well enough to travel, plan a trip.'],
+  ['"PLS" is an acronym', 'normal', 'Fit PLS regression to the data.'],
+  ['".pls" is a file type', 'normal', 'Open playlist.pls and list the songs.'],
+  ['"lol" as the object', 'normal', 'End the tweet with lol'],
+  ['"lol" as a word', 'normal', 'Explain what lol means.'],
+  ['a smiley as the object', 'normal', 'Reply with :)'],
+  [
+    'a list of filler words',
+    'normal',
+    'Avoid words such as basically, honestly, literally, and so on.',
+  ],
+  ['"So that"', 'normal', 'So that it works offline, cache the data.'],
+  ['"Like," as a verb', 'normal', 'Like, comment and share this post.'],
+  ['a regex lookahead', 'normal', 'Use the pattern a(?!b) here.'],
+  ['shell history', 'normal', 'Run sudo !! again.'],
+  ['one repeated letter', 'aggressive', 'Replace xxx with your key.'],
+  ['hex colours and numbers', 'aggressive', 'Set color #ffffff and mask 0xfff.'],
+  ['"too" and "see"', 'aggressive', 'I see it too.'],
+  ['status emoji', 'aggressive', 'Tests pass ✅\nLint fails ❌'],
+  ['an emoji as the object', 'aggressive', 'Finish each title with 🔥'],
+  ['«سلام» as a word to translate', 'normal', 'سلام را به انگلیسی ترجمه کن.'],
+  ['«سلام دنیا» is a program', 'normal', 'سلام دنیا را با پایتون چاپ کن.'],
+  ['«خوب» without a comma = well', 'normal', 'خوب بنویس و کوتاه.'],
+  ['«ببین» without a comma', 'normal', 'ببین چه خطایی می‌دهد.'],
+  ['«یه سؤال دارم که» is a sentence', 'normal', 'یه سؤال دارم که جوابش را نمی‌دانم.'],
+  ['«چون» alone = like', 'light', 'چون شیر بغرد.'],
 ];
 
 describe('rules: meaning is kept', () => {
