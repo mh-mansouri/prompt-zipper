@@ -192,7 +192,7 @@ A 15% median saving was a target for alpha, then beta, and was dropped as a requ
 
 - Fusion ideas from the Claude Skill review (owner's idea, 3 December 2026; details in [docs/research](research/2026-12-03-claude-skill-review.md)): **F4** learn new local rules from AI rewrites of the bench files; **F5** a meaning test that asks the same questions of the original and the short version; **F6** offer `pz check` to caveman-compress as a PR (public post: needs the owner's typed OK at that time)
 - Method 4: token pruning with a small model running in the browser
-- Firefox version. Edge needs no separate version: the same zip works in Edge 158 (tested 6 December 2026), and the Edge Add-ons listing steps are in [docs/store/edge.md](store/edge.md) (owner's OK 6 December 2026)
+- Firefox version. Edge needs no separate version: the same zip works in Edge 158 (tested 6 December 2026), and the Edge Add-ons listing steps are in [docs/store/edge.md](store/edge.md) (owner's OK 6 December 2026). Live on [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/prompt-zipper/hcckafkdghoniebaglfiilkcjdllaoih) as 0.1.0-beta.5 since 8 December 2026
 - Shareable rule packs (for example, "coding prompts" or "rule files")
 - A command-line tool and npm package built on `core`, for compressing files such as `CLAUDE.md`
 - Phones and tablets: Gboard and Samsung Keyboard have no public plug-in API. The route is an Android app that adds **Zip** to the text-selection menu (`ACTION_PROCESS_TEXT`) and replaces the selected text, so it works with any keyboard. A first test could be an installable web app that receives shared text (Web Share Target). iOS still needs checking: a custom keyboard extension is possible, but it replaces the user's keyboard.
