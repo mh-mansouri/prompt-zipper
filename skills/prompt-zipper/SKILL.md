@@ -1,6 +1,6 @@
 ---
 name: prompt-zipper
-description: Shortens prompts, CLAUDE.md, AGENTS.md, rule files and skill descriptions without losing their meaning, and proves it. A local script counts tokens, applies safe rules, hides code, paths and numbers while you rewrite, and checks the result against the original before anything is written. Use it whenever the user wants to shorten, compress, trim or tighten a prompt or rule file, even a single prompt pasted in the chat, to cut the tokens a project loads every session, or to check that a rewrite kept every rule. Don't shorten such text by hand: the script's check is what shows nothing was lost.
+description: "Shortens prompts, CLAUDE.md, AGENTS.md, rule files and skill descriptions without losing their meaning, and proves it. A local script counts tokens, applies safe rules, hides code, paths and numbers while you rewrite, and checks the result against the original before anything is written. Use it whenever the user wants to shorten, compress, trim or tighten a prompt or rule file, even a single prompt pasted in the chat, to cut the tokens a project loads every session, or to check that a rewrite kept every rule. Don't shorten such text by hand: the script's check is what shows nothing was lost."
 license: MIT
 compatibility: Needs Node.js 18 or later. Runs offline; nothing is sent anywhere.
 metadata:
